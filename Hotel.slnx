@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Hotel.Admin/Hotel.Admin.csproj" />
+  <Project Path="Hotel.Core/Hotel.Core.csproj" />
+  <Project Path="Hotel.Data/Hotel.Data.csproj" />
+  <Project Path="Hotel.Services/Hotel.Services.csproj" />
+  <Project Path="Hotel.Web/Hotel.Web.csproj" />
+</Solution>
