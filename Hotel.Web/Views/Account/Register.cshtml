@@ -1,72 +1,85 @@
 @model Hotel.Web.Models.RegisterViewModel
 @{
-    ViewData["Title"] = "Inscription";
+    ViewData["Title"] = "Inscription - Grand Hôtel";
 }
 
-<div class="row justify-content-center mt-4">
-    <div class="col-md-7 col-lg-6">
-        <div class="card shadow-sm border-0">
-            <div class="card-body p-4 p-md-5">
-                <div class="text-center mb-4">
-                    <h2 class="fw-bold">Créer un compte</h2>
-                    <p class="text-muted">Inscrivez-vous pour réserver une chambre et gérer vos séjours.</p>
+<div class="auth-container" style="max-width: 600px;">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="brand-gold fs-2 mb-2"><i class="bi bi-person-plus-fill"></i></div>
+            <h2 class="font-serif">Créer votre Compte</h2>
+            <p class="text-light text-opacity-75 small mb-0">Rejoignez le programme Grand Hôtel et réservez en toute sérénité</p>
+        </div>
+
+        <div class="auth-body">
+            <form asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Nom" class="form-label"></label>
+                        <input asp-for="Nom" class="form-control" placeholder="Dupont" />
+                        <span asp-validation-for="Nom" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Prenom" class="form-label"></label>
+                        <input asp-for="Prenom" class="form-control" placeholder="Jean" />
+                        <span asp-validation-for="Prenom" class="text-danger small"></span>
+                    </div>
                 </div>
 
-                <form asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
-
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label asp-for="Nom" class="form-label fw-semibold"></label>
-                            <input asp-for="Nom" class="form-control" placeholder="Ex. Dupont" />
-                            <span asp-validation-for="Nom" class="text-danger small"></span>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label asp-for="Prenom" class="form-label fw-semibold"></label>
-                            <input asp-for="Prenom" class="form-control" placeholder="Ex. Jean" />
-                            <span asp-validation-for="Prenom" class="text-danger small"></span>
-                        </div>
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-envelope"></i></span>
+                        <input asp-for="Email" class="form-control border-start-0" placeholder="jean.dupont@exemple.com" />
                     </div>
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
 
-                    <div class="mb-3">
-                        <label asp-for="Email" class="form-label fw-semibold"></label>
-                        <input asp-for="Email" class="form-control" placeholder="jean.dupont@email.com" />
-                        <span asp-validation-for="Email" class="text-danger small"></span>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label asp-for="Telephone" class="form-label fw-semibold"></label>
-                            <input asp-for="Telephone" class="form-control" placeholder="06 12 34 56 78" />
-                            <span asp-validation-for="Telephone" class="text-danger small"></span>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Telephone" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-telephone"></i></span>
+                            <input asp-for="Telephone" class="form-control border-start-0" placeholder="06 12 34 56 78" />
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label asp-for="PieceIdentite" class="form-label fw-semibold"></label>
-                            <input asp-for="PieceIdentite" class="form-control" placeholder="N° CIN / Passeport" />
-                            <span asp-validation-for="PieceIdentite" class="text-danger small"></span>
-                        </div>
+                        <span asp-validation-for="Telephone" class="text-danger small"></span>
                     </div>
+                    <div class="col-md-6">
+                        <label asp-for="PieceIdentite" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-card-text"></i></span>
+                            <input asp-for="PieceIdentite" class="form-control border-start-0" placeholder="N° CIN / Passeport" />
+                        </div>
+                        <span asp-validation-for="PieceIdentite" class="text-danger small"></span>
+                    </div>
+                </div>
 
-                    <div class="mb-3">
-                        <label asp-for="Password" class="form-label fw-semibold"></label>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label asp-for="Password" class="form-label"></label>
                         <input asp-for="Password" class="form-control" placeholder="••••••••" />
                         <span asp-validation-for="Password" class="text-danger small"></span>
                     </div>
-
-                    <div class="mb-4">
-                        <label asp-for="ConfirmPassword" class="form-label fw-semibold"></label>
+                    <div class="col-md-6">
+                        <label asp-for="ConfirmPassword" class="form-label"></label>
                         <input asp-for="ConfirmPassword" class="form-control" placeholder="••••••••" />
                         <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
                     </div>
+                </div>
 
-                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Créer mon compte</button>
+                <button type="submit" class="btn btn-gold w-100 py-2 fs-6">
+                    <i class="bi bi-check2-circle me-2"></i> Finaliser mon Inscription
+                </button>
 
-                    <div class="text-center mt-3">
-                        <span class="text-muted">Déjà un compte ?</span>
-                        <a asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" class="text-decoration-none">Se connecter</a>
-                    </div>
-                </form>
-            </div>
+                <div class="text-center mt-4 pt-3 border-top">
+                    <span class="text-muted small">Vous possédez déjà un compte ?</span>
+                    <a asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" class="fw-semibold text-decoration-none d-block mt-1" style="color: var(--accent-dark);">
+                        Se connecter à mon espace <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </form>
         </div>
     </div>
 </div>

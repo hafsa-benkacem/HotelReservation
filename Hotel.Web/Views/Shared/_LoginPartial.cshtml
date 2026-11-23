@@ -3,7 +3,7 @@
 @inject SignInManager<AppUser> SignInManager
 @inject UserManager<AppUser> UserManager
 
-<ul class="navbar-nav align-items-center">
+<ul class="navbar-nav align-items-center luxury-dropdown">
 @if (SignInManager.IsSignedIn(User))
 {
     var currentUser = await UserManager.GetUserAsync(User);
@@ -12,24 +12,27 @@
         : User.Identity?.Name;
 
     <li class="nav-item dropdown">
-        <a class="nav-link dropdown-toggle text-dark fw-semibold" href="#" id="navbarUserDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <span class="me-1">👤</span> @displayName
+        <a class="nav-link dropdown-toggle text-light fw-semibold d-flex align-items-center gap-2" href="#" id="navbarUserDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="rounded-circle bg-white text-dark d-inline-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 0.85rem;">
+                <i class="bi bi-person-fill"></i>
+            </span>
+            <span>@displayName</span>
         </a>
-        <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="navbarUserDropdown">
+        <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="navbarUserDropdown">
             @if (User.IsInRole("Admin") || User.IsInRole("Employe"))
             {
-                <li><h6 class="dropdown-header text-uppercase">Back-office</h6></li>
+                <li><h6 class="dropdown-header text-uppercase text-muted small">Espace Personnel</h6></li>
                 <li>
-                    <span class="dropdown-item-text">
-                        <span class="badge bg-primary">@(User.IsInRole("Admin") ? "Administrateur" : "Employé")</span>
-                    </span>
+                    <div class="px-3 py-1">
+                        <span class="badge badge-gold w-100">Rôle : @(User.IsInRole("Admin") ? "Administrateur" : "Employé")</span>
+                    </div>
                 </li>
                 <li><hr class="dropdown-divider"></li>
             }
             <li>
                 <form class="d-inline" asp-controller="Account" asp-action="Logout" method="post">
-                    <button type="submit" class="dropdown-item text-danger">
-                        Déconnexion
+                    <button type="submit" class="dropdown-item text-danger d-flex align-items-center gap-2">
+                        <i class="bi bi-box-arrow-right"></i> Déconnexion
                     </button>
                 </form>
             </li>
@@ -39,10 +42,14 @@
 else
 {
     <li class="nav-item">
-        <a class="nav-link text-dark fw-semibold" asp-controller="Account" asp-action="Login">Connexion</a>
+        <a class="nav-link text-light me-2" asp-controller="Account" asp-action="Login">
+            <i class="bi bi-box-arrow-in-right me-1"></i> Connexion
+        </a>
     </li>
-    <li class="nav-item ms-lg-2">
-        <a class="btn btn-primary btn-sm px-3 fw-semibold" asp-controller="Account" asp-action="Register">Inscription</a>
+    <li class="nav-item">
+        <a class="btn btn-gold btn-sm px-3 shadow-sm" asp-controller="Account" asp-action="Register">
+            <i class="bi bi-person-plus me-1"></i> Inscription
+        </a>
     </li>
 }
 </ul>

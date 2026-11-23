@@ -1,31 +1,385 @@
-html {
-  font-size: 14px;
+/* ==========================================================================
+   PALETTE DE COULEURS & IDENTITÉ LUXE - HOTEL RESERVATION
+   Bleu nuit #1B2A41 | Doré #C9A24D | Crème #F7F4EE
+   ========================================================================== */
+
+:root {
+  --primary: #1B2A41;
+  --primary-light: #324A5F;
+  --accent: #C9A24D;
+  --accent-dark: #A8832F;
+  --bg: #F7F4EE;
+  --surface: #FFFFFF;
+  --text: #1F2933;
+  --muted: #6B7280;
+  --border: #E2DDD3;
+  --success: #2E8B57;
+  --warning: #E0A100;
+  --danger: #C0392B;
+  --info: #2F80ED;
+  --purple: #8E5BD0;
+
+  --shadow-sm: 0 2px 8px rgba(27, 42, 65, 0.04);
+  --shadow-md: 0 8px 24px rgba(27, 42, 65, 0.08);
+  --shadow-lg: 0 16px 40px rgba(27, 42, 65, 0.12);
+  --shadow-gold: 0 6px 20px rgba(201, 162, 77, 0.28);
+
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
+/* Base */
 body {
-  margin-bottom: 60px;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+h1, h2, h3, h4, .font-serif {
+  font-family: var(--font-serif);
+  color: var(--primary);
+  letter-spacing: -0.01em;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+/* ==========================================================================
+   NAVIGATION
+   ========================================================================== */
+.luxury-navbar {
+  background: var(--primary) !important;
+  border-bottom: 2px solid var(--accent);
+  padding: 0.9rem 0;
+  box-shadow: 0 4px 20px rgba(10, 18, 30, 0.15);
+}
+
+.luxury-navbar .navbar-brand {
+  font-family: var(--font-serif);
+  color: #FFFFFF !important;
+  font-size: 1.35rem;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.luxury-navbar .brand-gold {
+  color: var(--accent) !important;
+}
+
+.luxury-navbar .nav-link {
+  color: #E2DDD3 !important;
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: all 0.25s ease;
+  padding: 0.5rem 0.9rem !important;
+  border-radius: 6px;
+}
+
+.luxury-navbar .nav-link:hover {
+  color: var(--accent) !important;
+  background-color: rgba(201, 162, 77, 0.08);
+}
+
+/* Dropdown User Menu */
+.luxury-dropdown .dropdown-menu {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  border-radius: 10px;
+  padding: 0.6rem;
+  min-width: 220px;
+}
+
+.luxury-dropdown .dropdown-item {
+  color: var(--text);
+  font-size: 0.92rem;
+  border-radius: 6px;
+  padding: 0.55rem 0.9rem;
+  transition: all 0.2s ease;
+}
+
+.luxury-dropdown .dropdown-item:hover {
+  background-color: var(--bg);
+  color: var(--accent-dark);
+}
+
+/* ==========================================================================
+   BOUTONS LUXE
+   ========================================================================== */
+.btn-primary, .btn-gold {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%) !important;
+  border: none !important;
+  color: #FFFFFF !important;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  box-shadow: var(--shadow-gold);
+  transition: all 0.3s ease;
+  border-radius: 8px;
+  padding: 0.6rem 1.4rem;
+}
+
+.btn-primary:hover, .btn-gold:hover {
+  background: linear-gradient(135deg, var(--accent-dark) 0%, #8C6A20 100%) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(168, 131, 47, 0.4);
+  color: #FFFFFF !important;
+}
+
+.btn-outline-gold {
+  background: transparent !important;
+  border: 1.5px solid var(--accent) !important;
+  color: var(--accent-dark) !important;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.55rem 1.3rem;
+  transition: all 0.25s ease;
+}
+
+.btn-outline-gold:hover {
+  background: var(--accent) !important;
+  color: #FFFFFF !important;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-gold);
+}
+
+.btn-navy {
+  background-color: var(--primary) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.6rem 1.4rem;
+  transition: all 0.25s ease;
+}
+
+.btn-navy:hover {
+  background-color: var(--primary-light) !important;
+  transform: translateY(-2px);
+  color: var(--accent) !important;
+}
+
+/* ==========================================================================
+   HERO BANNER PRESTIGE
+   ========================================================================== */
+.hero-prestige {
+  background: linear-gradient(145deg, #131E2F 0%, #1B2A41 60%, #253954 100%);
+  border-bottom: 3px solid var(--accent);
+  color: #FFFFFF;
+  position: relative;
+  overflow: hidden;
+  padding: 5rem 1.5rem;
+  border-radius: 0 0 24px 24px;
+  margin-bottom: 3.5rem;
+}
+
+.hero-prestige::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(201, 162, 77, 0.15) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hero-prestige h1 {
+  color: #FFFFFF;
+  font-size: 2.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.hero-prestige .gold-title {
+  color: var(--accent);
+  display: block;
+}
+
+.hero-prestige p {
+  color: #D9DFE9;
+  font-size: 1.15rem;
+  max-width: 650px;
+  margin: 1.2rem auto 2rem;
+}
+
+.hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(201, 162, 77, 0.35);
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: var(--accent);
+  margin-bottom: 1.2rem;
+  backdrop-filter: blur(4px);
+}
+
+/* ==========================================================================
+   CARTES DE CHAMBRES & SURFACES
+   ========================================================================== */
+.luxury-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.35s cubic-bezier(0.165, 0.84, 0.44, 1);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.luxury-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-md);
+}
+
+.luxury-card .card-gold-bar {
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+}
+
+.luxury-card .card-body {
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.luxury-card .room-price {
+  font-family: var(--font-serif);
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.luxury-card .room-price span {
+  font-size: 0.9rem;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-weight: 400;
+}
+
+/* ==========================================================================
+   FORMULAIRES & AUTHENTIFICATION
+   ========================================================================== */
+.auth-container {
+  max-width: 520px;
+  margin: 3rem auto;
+}
+
+.auth-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.auth-card .auth-header {
+  background: linear-gradient(135deg, var(--primary) 0%, #243854 100%);
+  padding: 2.2rem 2rem 1.8rem;
+  text-align: center;
+  color: #FFFFFF;
+  border-bottom: 3px solid var(--accent);
+}
+
+.auth-card .auth-header h2 {
+  color: #FFFFFF;
+  font-size: 1.85rem;
+  margin-bottom: 0.4rem;
+}
+
+.auth-card .auth-body {
+  padding: 2.2rem 2.2rem;
+}
+
+.form-label {
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 0.88rem;
+  margin-bottom: 0.35rem;
+}
+
+.form-control {
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 0.65rem 0.95rem;
+  font-size: 0.95rem;
+  background-color: #FAFAFA;
+  color: var(--text);
+  transition: all 0.2s ease;
+}
+
+.form-control:focus {
+  background-color: #FFFFFF;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(201, 162, 77, 0.22);
+}
+
+/* ==========================================================================
+   BADGES DE STATUT
+   ========================================================================== */
+.badge-status-disponible {
+  background-color: rgba(46, 139, 87, 0.12);
+  color: var(--success);
+  border: 1px solid var(--success);
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 0.35rem 0.75rem;
+}
+
+.badge-status-maintenance, .badge-status-attente {
+  background-color: rgba(224, 161, 0, 0.12);
+  color: #A87300;
+  border: 1px solid var(--warning);
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 0.35rem 0.75rem;
+}
+
+.badge-status-annulee, .badge-status-hors-service {
+  background-color: rgba(192, 57, 43, 0.12);
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 0.35rem 0.75rem;
+}
+
+.badge-gold {
+  background-color: rgba(201, 162, 77, 0.15);
+  color: var(--accent-dark);
+  border: 1px solid var(--accent);
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 0.35rem 0.75rem;
+}
+
+/* ==========================================================================
+   PIED DE PAGE (FOOTER)
+   ========================================================================== */
+.luxury-footer {
+  background: var(--primary);
+  color: #D9DFE9;
+  border-top: 3px solid var(--accent);
+  margin-top: auto;
+  padding: 2.5rem 0 1.8rem;
+  font-size: 0.92rem;
+}
+
+.luxury-footer a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.luxury-footer a:hover {
+  color: #FFFFFF;
 }
