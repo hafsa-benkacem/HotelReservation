@@ -1,0 +1,152 @@
+@model Hotel.Web.Models.RechercheDisponibiliteViewModel
+@{
+    ViewData["Title"] = "Recherche de Chambres Disponibles";
+}
+
+<div class="container py-4">
+    <!-- Barre de recherche Filtres Luxe -->
+    <div class="luxury-card p-4 mb-5" style="background: linear-gradient(135deg, #1B2A41 0%, #253954 100%); color: #FFFFFF; border-radius: 16px;">
+        <div class="text-center mb-4">
+            <span class="badge badge-gold mb-2">Réservation Immédiate</span>
+            <h1 class="h3 font-serif text-white mb-1">Vérifier la Disponibilité de nos Chambres</h1>
+            <p class="text-light text-opacity-75 small">Choisissez vos dates et trouvez la chambre idéale pour votre séjour.</p>
+        </div>
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-warning py-2 mb-4 text-center">
+                <i class="bi bi-exclamation-triangle me-2"></i> @TempData["Error"]
+            </div>
+        }
+
+        <form asp-action="Rechercher" method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label asp-for="DateArrivee" class="form-label text-light small fw-semibold"></label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white text-muted border-0"><i class="bi bi-calendar-event"></i></span>
+                    <input asp-for="DateArrivee" type="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="DateDepart" class="form-label text-light small fw-semibold"></label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white text-muted border-0"><i class="bi bi-calendar-check"></i></span>
+                    <input asp-for="DateDepart" type="date" class="form-control" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" />
+                </div>
+            </div>
+
+            <div class="col-md-2">
+                <label asp-for="NbPersonnes" class="form-label text-light small fw-semibold"></label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white text-muted border-0"><i class="bi bi-people"></i></span>
+                    <select asp-for="NbPersonnes" class="form-select">
+                        @for (int i = 1; i <= 6; i++)
+                        {
+                            <option value="@i">@i pers.</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-md-2">
+                <label asp-for="TypeChambreId" class="form-label text-light small fw-semibold"></label>
+                <select asp-for="TypeChambreId" class="form-select">
+                    <option value="">Tous les types</option>
+                    @foreach (var type in Model.TypesChambres)
+                    {
+                        <option value="@type.Id">@type.Libelle</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-gold w-100 py-2">
+                    <i class="bi bi-search me-1"></i> Filtrer
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Résultats de recherche -->
+    <div class="mb-4 d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="h4 font-serif fw-bold mb-0">Chambres Disponibles</h2>
+            <p class="text-muted small mb-0">
+                Séjour du <strong>@Model.DateArrivee.ToString("dd/MM/yyyy")</strong> au <strong>@Model.DateDepart.ToString("dd/MM/yyyy")</strong>
+                (@((Model.DateDepart - Model.DateArrivee).Days) nuits) pour @Model.NbPersonnes personne(s)
+            </p>
+        </div>
+        <span class="badge badge-gold px-3 py-2">
+            @(Model.Resultats?.Count() ?? 0) option(s) trouvée(s)
+        </span>
+    </div>
+
+    @if (Model.Resultats != null && Model.Resultats.Any())
+    {
+        <div class="row g-4">
+            @foreach (var dispo in Model.Resultats)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="luxury-card h-100">
+                        <div class="card-gold-bar"></div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <h3 class="h5 fw-bold font-serif mb-1">@dispo.TypeLibelle</h3>
+                                    <span class="text-muted small">Chambre n°<strong>@dispo.Numero</strong> (Étage @dispo.Etage)</span>
+                                </div>
+                                <span class="badge badge-status-disponible">
+                                    <i class="bi bi-check-lg"></i> Libre
+                                </span>
+                            </div>
+
+                            <p class="text-muted small my-3 flex-grow-1">@dispo.TypeDescription</p>
+
+                            <div class="d-flex gap-2 mb-3">
+                                <span class="badge bg-light text-dark border">
+                                    <i class="bi bi-person me-1"></i> Jusqu'à @dispo.Capacite pers.
+                                </span>
+                                <span class="badge bg-light text-dark border">
+                                    <i class="bi bi-moon-stars me-1"></i> @dispo.NbNuits nuits
+                                </span>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                                <div>
+                                    <div class="room-price">
+                                        @dispo.PrixTotal.ToString("N0") €
+                                        <span>total</span>
+                                    </div>
+                                    <div class="text-muted small">soit @dispo.PrixParNuitMoyen.ToString("N0") € / nuit</div>
+                                </div>
+                                <a asp-action="Confirmer"
+                                   asp-route-chambreId="@dispo.ChambreId"
+                                   asp-route-arrivee="@Model.DateArrivee.ToString("yyyy-MM-dd")"
+                                   asp-route-depart="@Model.DateDepart.ToString("yyyy-MM-dd")"
+                                   asp-route-nbPersonnes="@Model.NbPersonnes"
+                                   class="btn btn-gold btn-sm px-3">
+                                    Réserver <i class="bi bi-arrow-right ms-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="card p-5 text-center border-0 shadow-sm rounded-4">
+            <div class="brand-gold display-3 mb-3"><i class="bi bi-calendar-x"></i></div>
+            <h3 class="font-serif">Aucune chambre disponible sur cette période</h3>
+            <p class="text-muted col-md-6 mx-auto">
+                Toutes nos chambres correspondant à vos critères sont actuellement réservées pour ces dates.
+                Veuillez essayer d'autres dates ou ajuster le nombre de personnes.
+            </p>
+            <div class="mt-2">
+                <a asp-action="Rechercher" class="btn btn-outline-gold">Réinitialiser les filtres</a>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,104 @@
+@model Hotel.Web.Models.ReservationConfirmViewModel
+@{
+    ViewData["Title"] = "Confirmer la Réservation";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="luxury-card shadow-lg">
+                <div class="card-gold-bar"></div>
+                <div class="p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <span class="badge badge-gold mb-2">Étape Finale</span>
+                        <h1 class="h3 font-serif fw-bold">Récapitulatif de Votre Réservation</h1>
+                        <p class="text-muted small">Veuillez vérifier les informations de votre séjour avant de confirmer.</p>
+                    </div>
+
+                    <form asp-action="Confirmer" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                        <input type="hidden" asp-for="ChambreId" />
+                        <input type="hidden" asp-for="DateArrivee" />
+                        <input type="hidden" asp-for="DateDepart" />
+                        <input type="hidden" asp-for="NbPersonnes" />
+
+                        <!-- Détails de la Chambre -->
+                        <div class="card p-3 mb-4 bg-light border-0 rounded-3">
+                            <h5 class="font-serif fw-bold mb-2">@Model.TypeChambreLibelle</h5>
+                            <p class="text-muted small mb-2">@Model.TypeChambreDescription</p>
+                            <div class="text-dark small">
+                                <i class="bi bi-door-closed text-muted me-1"></i> Chambre attribuée : <strong>N° @Model.NumeroChambre</strong>
+                            </div>
+                        </div>
+
+                        <!-- Détails du Séjour -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded-3 bg-white">
+                                    <div class="text-muted small">Date d'arrivée</div>
+                                    <div class="fw-bold text-dark fs-5">
+                                        <i class="bi bi-calendar-event text-primary me-2"></i> @Model.DateArrivee.ToString("dddd dd MMMM yyyy")
+                                    </div>
+                                    <div class="text-muted small mt-1">À partir de 15h00</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded-3 bg-white">
+                                    <div class="text-muted small">Date de départ</div>
+                                    <div class="fw-bold text-dark fs-5">
+                                        <i class="bi bi-calendar-check text-primary me-2"></i> @Model.DateDepart.ToString("dddd dd MMMM yyyy")
+                                    </div>
+                                    <div class="text-muted small mt-1">Jusqu'à 12h00</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Informations Client -->
+                        <div class="card p-3 mb-4 border rounded-3">
+                            <h6 class="fw-bold text-primary mb-2">Informations du Client</h6>
+                            <div class="row small text-muted g-2">
+                                <div class="col-sm-6">
+                                    <i class="bi bi-person me-1"></i> Nom & Prénom : <strong class="text-dark">@Model.ClientPrenom @Model.ClientNom</strong>
+                                </div>
+                                <div class="col-sm-6">
+                                    <i class="bi bi-envelope me-1"></i> E-mail : <strong class="text-dark">@Model.ClientEmail</strong>
+                                </div>
+                                <div class="col-sm-6">
+                                    <i class="bi bi-telephone me-1"></i> Téléphone : <strong class="text-dark">@(Model.ClientTelephone ?? "Non renseigné")</strong>
+                                </div>
+                                <div class="col-sm-6">
+                                    <i class="bi bi-people me-1"></i> Voyageurs : <strong class="text-dark">@Model.NbPersonnes personne(s)</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tarif & Total -->
+                        <div class="d-flex justify-content-between align-items-center p-3 rounded-3 mb-4" style="background-color: rgba(201, 162, 77, 0.12); border: 1px solid var(--accent);">
+                            <div>
+                                <div class="fw-bold text-dark">Montant Total du Séjour (@Model.NbNuits nuits)</div>
+                                <div class="text-muted small">Taxes et services hôteliers inclus</div>
+                            </div>
+                            <div class="text-end">
+                                <span class="fs-2 fw-bold text-primary font-serif">@Model.MontantTotal.ToString("N2") €</span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-column flex-sm-row gap-3">
+                            <a asp-action="Rechercher"
+                               asp-route-arrivee="@Model.DateArrivee.ToString("yyyy-MM-dd")"
+                               asp-route-depart="@Model.DateDepart.ToString("yyyy-MM-dd")"
+                               asp-route-nbPersonnes="@Model.NbPersonnes"
+                               class="btn btn-outline-secondary py-2 flex-grow-1">
+                                <i class="bi bi-arrow-left me-1"></i> Modifier mes dates
+                            </a>
+                            <button type="submit" class="btn btn-gold py-2 px-4 flex-grow-2 fs-6">
+                                <i class="bi bi-check-circle-fill me-2"></i> Confirmer la Réservation
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
