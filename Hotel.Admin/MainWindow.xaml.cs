@@ -1,23 +1,36 @@
-﻿using System.Text;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+using Hotel.Admin.ViewModels;
+using Hotel.Admin.Views;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Hotel.Admin;
 
-/// <summary>
-/// Interaction logic for MainWindow.xaml
-/// </summary>
 public partial class MainWindow : Window
 {
-    public MainWindow()
+    private readonly MainViewModel _viewModel;
+
+    public MainWindow(MainViewModel viewModel)
     {
         InitializeComponent();
+        _viewModel = viewModel;
+        DataContext = _viewModel;
+
+        Loaded += MainWindow_Loaded;
+        _viewModel.LogoutRequested += OnLogoutRequested;
+    }
+
+    private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
+    {
+        _viewModel.InitStaffInfo();
+        await _viewModel.ChargerStatistiquesAsync();
+    }
+
+    private void OnLogoutRequested()
+    {
+        var loginWin = ((App)Application.Current).ServiceProvider.GetRequiredService<LoginWindow>();
+        loginWin.Show();
+
+        _viewModel.LogoutRequested -= OnLogoutRequested;
+        Close();
     }
 }

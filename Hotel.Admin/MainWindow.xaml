@@ -1,12 +1,227 @@
-﻿<Window x:Class="Hotel.Admin.MainWindow"
+<Window x:Class="Hotel.Admin.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:Hotel.Admin"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="Grand Hôtel - Tableau de bord Back-office"
+        Height="720" Width="1160"
+        MinHeight="650" MinWidth="950"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BackgroundBrush}">
 
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- Style des boutons du menu latéral -->
+        <Style x:Key="SidebarButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#E2DDD3"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="18,12"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Margin" Value="10,2"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{StaticResource PrimaryLightBrush}"/>
+                                <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- =========================================================
+             1. MENU LATÉRAL GAUCHE (BLEU NUIT #1B2A41)
+             ========================================================= -->
+        <Border Grid.Column="0" Background="{StaticResource PrimaryBrush}" BorderBrush="{StaticResource AccentBrush}" BorderThickness="0,0,2,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Logo & Titre Hôtel -->
+                <StackPanel Grid.Row="0" Margin="20,25,20,20">
+                    <TextBlock Text="✦ GRAND HÔTEL ✦" Foreground="{StaticResource AccentBrush}" FontSize="15" FontWeight="Bold" HorizontalAlignment="Center"/>
+                    <TextBlock Text="BACK-OFFICE" Foreground="White" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                    <TextBlock Text="Système de Gestion Hôtelière" Foreground="{StaticResource MutedBrush}" FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                    <Separator Background="{StaticResource AccentDarkBrush}" Margin="0,15,0,0" Height="1"/>
+                </StackPanel>
+
+                <!-- Navigation -->
+                <StackPanel Grid.Row="1">
+                    <Button Style="{StaticResource SidebarButtonStyle}" Command="{Binding SetTabCommand}" CommandParameter="Dashboard">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="📊" Margin="0,0,10,0"/>
+                            <TextBlock Text="Tableau de bord"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource SidebarButtonStyle}" Command="{Binding SetTabCommand}" CommandParameter="Chambres">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🛏️" Margin="0,0,10,0"/>
+                            <TextBlock Text="Chambres &amp; Tarifs"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource SidebarButtonStyle}" Command="{Binding SetTabCommand}" CommandParameter="Reservations">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="📅" Margin="0,0,10,0"/>
+                            <TextBlock Text="Réservations"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource SidebarButtonStyle}" Command="{Binding SetTabCommand}" CommandParameter="Clients">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="👥" Margin="0,0,10,0"/>
+                            <TextBlock Text="Clients"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Visible uniquement si Administrateur (BO-02 / RG10) -->
+                    <Button Style="{StaticResource SidebarButtonStyle}" Command="{Binding SetTabCommand}" CommandParameter="Employes"
+                            Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="👤" Margin="0,0,10,0"/>
+                            <TextBlock Text="Employés (Admin)"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- Bas de menu : Version -->
+                <StackPanel Grid.Row="2" Margin="20" HorizontalAlignment="Center">
+                    <TextBlock Text="Version 1.0 · .NET 10" Foreground="{StaticResource MutedBrush}" FontSize="10"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- =========================================================
+             2. ZONE PRINCIPALE DE DROITE
+             ========================================================= -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="65"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Barre Supérieure (Profil + Déconnexion) -->
+            <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="25,0">
+                <Grid VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0" Text="Tableau de bord de gestion" FontSize="18" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" VerticalAlignment="Center"/>
+
+                    <!-- Profil connecté -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Background="{StaticResource BackgroundBrush}" CornerRadius="20" Padding="12,5" Margin="0,0,15,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="👤" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="{Binding StaffNomComplet}" FontWeight="SemiBold" Foreground="{StaticResource PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <Border Background="{StaticResource AccentBrush}" CornerRadius="10" Padding="8,2">
+                                    <TextBlock Text="{Binding StaffRole}" Foreground="White" FontSize="11" FontWeight="Bold"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Bouton Déconnexion -->
+                        <Button Content="Déconnexion" Command="{Binding LogoutCommand}"
+                                Background="Transparent" Foreground="{StaticResource DangerBrush}"
+                                BorderBrush="{StaticResource DangerBrush}" BorderThickness="1"
+                                Padding="12,5" Cursor="Hand" FontWeight="SemiBold" FontSize="12">
+                            <Button.Resources>
+                                <Style TargetType="Border">
+                                    <Setter Property="CornerRadius" Value="6"/>
+                                </Style>
+                            </Button.Resources>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Contenu Dynamique (Tableau de bord) -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="25">
+                <StackPanel>
+                    <TextBlock Text="Vue d'ensemble de l'activité" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource PrimaryLightBrush}" Margin="0,0,0,15"/>
+
+                    <!-- 4 CARTES KPI STATISTIQUES (BO-12) -->
+                    <Grid Margin="0,0,0,25">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- KPI 1 : Taux d'occupation -->
+                        <Border Grid.Column="0" Margin="0,0,10,0" Background="{StaticResource SurfaceBrush}" CornerRadius="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="18">
+                            <StackPanel>
+                                <TextBlock Text="Taux d'occupation" Foreground="{StaticResource MutedBrush}" FontSize="12" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding TauxOccupation}" Foreground="{StaticResource PrimaryBrush}" FontSize="26" FontWeight="Bold" Margin="0,8,0,4"/>
+                                <TextBlock Text="Calculé en direct (RG1)" Foreground="{StaticResource AccentDarkBrush}" FontSize="11"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- KPI 2 : Chambres disponibles -->
+                        <Border Grid.Column="1" Margin="5,0,5,0" Background="{StaticResource SurfaceBrush}" CornerRadius="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="18">
+                            <StackPanel>
+                                <TextBlock Text="Chambres Disponibles" Foreground="{StaticResource MutedBrush}" FontSize="12" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding ChambresDisponibles}" Foreground="{StaticResource SuccessBrush}" FontSize="26" FontWeight="Bold" Margin="0,8,0,4"/>
+                                <TextBlock Text="Prêtes à accueillir" Foreground="{StaticResource SuccessBrush}" FontSize="11"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- KPI 3 : Réservations totales -->
+                        <Border Grid.Column="2" Margin="5,0,5,0" Background="{StaticResource SurfaceBrush}" CornerRadius="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="18">
+                            <StackPanel>
+                                <TextBlock Text="Réservations Total" Foreground="{StaticResource MutedBrush}" FontSize="12" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding TotalReservations}" Foreground="{StaticResource AccentDarkBrush}" FontSize="26" FontWeight="Bold" Margin="0,8,0,4"/>
+                                <TextBlock Text="Enregistrées en base" Foreground="{StaticResource MutedBrush}" FontSize="11"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- KPI 4 : Chiffre d'Affaires -->
+                        <Border Grid.Column="3" Margin="10,0,0,0" Background="{StaticResource SurfaceBrush}" CornerRadius="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="18">
+                            <StackPanel>
+                                <TextBlock Text="Chiffre d'Affaires" Foreground="{StaticResource MutedBrush}" FontSize="12" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding ChiffreAffairesTotal}" Foreground="{StaticResource InfoBrush}" FontSize="24" FontWeight="Bold" Margin="0,8,0,4"/>
+                                <TextBlock Text="Réservations confirmées" Foreground="{StaticResource InfoBrush}" FontSize="11"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Panneau d'Actions Rapides -->
+                    <Border Background="{StaticResource SurfaceBrush}" CornerRadius="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="20">
+                        <StackPanel>
+                            <TextBlock Text="État des Systèmes &amp; Connexions" FontSize="14" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" Margin="0,0,0,12"/>
+                            <TextBlock Text="✓ Base de données commune connectée (SQL Server .\SQLEXPRESS - HotelDb)" Foreground="{StaticResource SuccessBrush}" Margin="0,0,0,6"/>
+                            <TextBlock Text="✓ Sécurité partagée ASP.NET Core Identity active" Foreground="{StaticResource SuccessBrush}" Margin="0,0,0,6"/>
+                            <TextBlock Text="✓ Contrôle d'accès par rôles appliqué (Admin / Employé)" Foreground="{StaticResource SuccessBrush}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
     </Grid>
 </Window>
