@@ -3,10 +3,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:core="clr-namespace:Hotel.Core;assembly=Hotel.Core"
         mc:Ignorable="d"
-        Title="Grand Hôtel - Tableau de bord Back-office"
-        Height="720" Width="1160"
-        MinHeight="650" MinWidth="950"
+        Title="Grand Hôtel Prestige - Système de Gestion Back-office"
+        Height="760" Width="1220"
+        MinHeight="680" MinWidth="1050"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource BackgroundBrush}">
 
@@ -40,11 +41,35 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- Style DataGrid Luxe -->
+        <Style TargetType="DataGrid">
+            <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="RowBackground" Value="{StaticResource SurfaceBrush}"/>
+            <Setter Property="AlternatingRowBackground" Value="#FBF9F5"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource BorderBrush}"/>
+            <Setter Property="CanUserAddRows" Value="False"/>
+            <Setter Property="AutoGenerateColumns" Value="False"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="RowHeight" Value="36"/>
+        </Style>
+
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="BorderThickness" Value="0,0,1,0"/>
+            <Setter Property="BorderBrush" Value="{StaticResource PrimaryLightBrush}"/>
+        </Style>
     </Window.Resources>
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="260"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
@@ -79,21 +104,21 @@
                     <Button Style="{StaticResource SidebarButtonStyle}" Command="{Binding SetTabCommand}" CommandParameter="Chambres">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="🛏️" Margin="0,0,10,0"/>
-                            <TextBlock Text="Chambres &amp; Tarifs"/>
+                            <TextBlock Text="Chambres &amp; Disponibilité"/>
                         </StackPanel>
                     </Button>
 
                     <Button Style="{StaticResource SidebarButtonStyle}" Command="{Binding SetTabCommand}" CommandParameter="Reservations">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="📅" Margin="0,0,10,0"/>
-                            <TextBlock Text="Réservations"/>
+                            <TextBlock Text="Réservations &amp; Paiements"/>
                         </StackPanel>
                     </Button>
 
                     <Button Style="{StaticResource SidebarButtonStyle}" Command="{Binding SetTabCommand}" CommandParameter="Clients">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="👥" Margin="0,0,10,0"/>
-                            <TextBlock Text="Clients"/>
+                            <TextBlock Text="Fiches Clients"/>
                         </StackPanel>
                     </Button>
 
@@ -131,7 +156,7 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <TextBlock Grid.Column="0" Text="Tableau de bord de gestion" FontSize="18" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="0" Text="{Binding CurrentTab}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" VerticalAlignment="Center"/>
 
                     <!-- Profil connecté -->
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -160,68 +185,315 @@
                 </Grid>
             </Border>
 
-            <!-- Contenu Dynamique (Tableau de bord) -->
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="25">
-                <StackPanel>
-                    <TextBlock Text="Vue d'ensemble de l'activité" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource PrimaryLightBrush}" Margin="0,0,0,15"/>
+            <!-- CONTENU DES ONGLETS -->
+            <Grid Grid.Row="1" Margin="25">
 
-                    <!-- 4 CARTES KPI STATISTIQUES (BO-12) -->
-                    <Grid Margin="0,0,0,25">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
+                <!-- ONGLET 1 : DASHBOARD (BO-12) -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer.Style>
+                        <Style TargetType="ScrollViewer">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentTab}" Value="Dashboard">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ScrollViewer.Style>
 
-                        <!-- KPI 1 : Taux d'occupation -->
-                        <Border Grid.Column="0" Margin="0,0,10,0" Background="{StaticResource SurfaceBrush}" CornerRadius="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="18">
+                    <StackPanel>
+                        <TextBlock Text="Indicateurs de Pilotage Clés (KPI)" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource PrimaryLightBrush}" Margin="0,0,0,15"/>
+
+                        <!-- 4 CARTES KPI -->
+                        <Grid Margin="0,0,0,25">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Margin="0,0,10,0" Background="{StaticResource SurfaceBrush}" CornerRadius="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="18">
+                                <StackPanel>
+                                    <TextBlock Text="Taux d'occupation" Foreground="{StaticResource MutedBrush}" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding TauxOccupation}" Foreground="{StaticResource PrimaryBrush}" FontSize="26" FontWeight="Bold" Margin="0,8,0,4"/>
+                                    <TextBlock Text="Calculé en direct (RG1)" Foreground="{StaticResource AccentDarkBrush}" FontSize="11"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="1" Margin="5,0,5,0" Background="{StaticResource SurfaceBrush}" CornerRadius="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="18">
+                                <StackPanel>
+                                    <TextBlock Text="Chambres Disponibles" Foreground="{StaticResource MutedBrush}" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding ChambresDisponibles}" Foreground="{StaticResource SuccessBrush}" FontSize="26" FontWeight="Bold" Margin="0,8,0,4"/>
+                                    <TextBlock Text="Prêtes à accueillir" Foreground="{StaticResource SuccessBrush}" FontSize="11"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="2" Margin="5,0,5,0" Background="{StaticResource SurfaceBrush}" CornerRadius="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="18">
+                                <StackPanel>
+                                    <TextBlock Text="Réservations Total" Foreground="{StaticResource MutedBrush}" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding TotalReservations}" Foreground="{StaticResource AccentDarkBrush}" FontSize="26" FontWeight="Bold" Margin="0,8,0,4"/>
+                                    <TextBlock Text="Enregistrées en base" Foreground="{StaticResource MutedBrush}" FontSize="11"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="3" Margin="10,0,0,0" Background="{StaticResource SurfaceBrush}" CornerRadius="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="18">
+                                <StackPanel>
+                                    <TextBlock Text="Chiffre d'Affaires" Foreground="{StaticResource MutedBrush}" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding ChiffreAffairesTotal}" Foreground="{StaticResource InfoBrush}" FontSize="24" FontWeight="Bold" Margin="0,8,0,4"/>
+                                    <TextBlock Text="Réservations confirmées" Foreground="{StaticResource InfoBrush}" FontSize="11"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- Statut Système -->
+                        <Border Background="{StaticResource SurfaceBrush}" CornerRadius="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="20">
                             <StackPanel>
-                                <TextBlock Text="Taux d'occupation" Foreground="{StaticResource MutedBrush}" FontSize="12" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding TauxOccupation}" Foreground="{StaticResource PrimaryBrush}" FontSize="26" FontWeight="Bold" Margin="0,8,0,4"/>
-                                <TextBlock Text="Calculé en direct (RG1)" Foreground="{StaticResource AccentDarkBrush}" FontSize="11"/>
+                                <TextBlock Text="État des Systèmes &amp; Connexions" FontSize="14" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" Margin="0,0,0,12"/>
+                                <TextBlock Text="✓ Base de données commune connectée (SQL Server .\SQLEXPRESS - HotelDb)" Foreground="{StaticResource SuccessBrush}" Margin="0,0,0,6"/>
+                                <TextBlock Text="✓ Sécurité partagée ASP.NET Core Identity active" Foreground="{StaticResource SuccessBrush}" Margin="0,0,0,6"/>
+                                <TextBlock Text="✓ Contrôle d'accès par rôles appliqué (Admin / Employé)" Foreground="{StaticResource SuccessBrush}"/>
                             </StackPanel>
                         </Border>
+                    </StackPanel>
+                </ScrollViewer>
 
-                        <!-- KPI 2 : Chambres disponibles -->
-                        <Border Grid.Column="1" Margin="5,0,5,0" Background="{StaticResource SurfaceBrush}" CornerRadius="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="18">
-                            <StackPanel>
-                                <TextBlock Text="Chambres Disponibles" Foreground="{StaticResource MutedBrush}" FontSize="12" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding ChambresDisponibles}" Foreground="{StaticResource SuccessBrush}" FontSize="26" FontWeight="Bold" Margin="0,8,0,4"/>
-                                <TextBlock Text="Prêtes à accueillir" Foreground="{StaticResource SuccessBrush}" FontSize="11"/>
-                            </StackPanel>
-                        </Border>
+                <!-- ONGLET 2 : CHAMBRES &amp; DISPONIBILITE (BO-05) -->
+                <Grid>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentTab}" Value="Chambres">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
 
-                        <!-- KPI 3 : Réservations totales -->
-                        <Border Grid.Column="2" Margin="5,0,5,0" Background="{StaticResource SurfaceBrush}" CornerRadius="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="18">
-                            <StackPanel>
-                                <TextBlock Text="Réservations Total" Foreground="{StaticResource MutedBrush}" FontSize="12" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding TotalReservations}" Foreground="{StaticResource AccentDarkBrush}" FontSize="26" FontWeight="Bold" Margin="0,8,0,4"/>
-                                <TextBlock Text="Enregistrées en base" Foreground="{StaticResource MutedBrush}" FontSize="11"/>
-                            </StackPanel>
-                        </Border>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-                        <!-- KPI 4 : Chiffre d'Affaires -->
-                        <Border Grid.Column="3" Margin="10,0,0,0" Background="{StaticResource SurfaceBrush}" CornerRadius="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="18">
-                            <StackPanel>
-                                <TextBlock Text="Chiffre d'Affaires" Foreground="{StaticResource MutedBrush}" FontSize="12" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding ChiffreAffairesTotal}" Foreground="{StaticResource InfoBrush}" FontSize="24" FontWeight="Bold" Margin="0,8,0,4"/>
-                                <TextBlock Text="Réservations confirmées" Foreground="{StaticResource InfoBrush}" FontSize="11"/>
-                            </StackPanel>
-                        </Border>
-                    </Grid>
-
-                    <!-- Panneau d'Actions Rapides -->
-                    <Border Background="{StaticResource SurfaceBrush}" CornerRadius="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="20">
-                        <StackPanel>
-                            <TextBlock Text="État des Systèmes &amp; Connexions" FontSize="14" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" Margin="0,0,0,12"/>
-                            <TextBlock Text="✓ Base de données commune connectée (SQL Server .\SQLEXPRESS - HotelDb)" Foreground="{StaticResource SuccessBrush}" Margin="0,0,0,6"/>
-                            <TextBlock Text="✓ Sécurité partagée ASP.NET Core Identity active" Foreground="{StaticResource SuccessBrush}" Margin="0,0,0,6"/>
-                            <TextBlock Text="✓ Contrôle d'accès par rôles appliqué (Admin / Employé)" Foreground="{StaticResource SuccessBrush}"/>
+                    <!-- Barre d'outils chambres -->
+                    <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" CornerRadius="8" Padding="12" Margin="0,0,0,15" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Changer le statut de la chambre sélectionnée :" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,15,0"/>
+                            <Button Content="✓ Disponible" Command="{Binding ChangerStatutChambreCommand}" CommandParameter="Disponible"
+                                    Background="{StaticResource SuccessBrush}" Foreground="White" FontWeight="Bold" Padding="10,5" Margin="0,0,8,0" Cursor="Hand" BorderThickness="0"/>
+                            <Button Content="⚠ Maintenance" Command="{Binding ChangerStatutChambreCommand}" CommandParameter="Maintenance"
+                                    Background="{StaticResource WarningBrush}" Foreground="White" FontWeight="Bold" Padding="10,5" Margin="0,0,8,0" Cursor="Hand" BorderThickness="0"/>
+                            <Button Content="✗ Hors service" Command="{Binding ChangerStatutChambreCommand}" CommandParameter="HorsService"
+                                    Background="{StaticResource DangerBrush}" Foreground="White" FontWeight="Bold" Padding="10,5" Cursor="Hand" BorderThickness="0"/>
                         </StackPanel>
                     </Border>
-                </StackPanel>
-            </ScrollViewer>
+
+                    <!-- Tableau des Chambres -->
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding Chambres}" SelectedItem="{Binding SelectedChambre}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Numéro" Binding="{Binding Numero}" FontWeight="Bold" Width="100"/>
+                            <DataGridTextColumn Header="Étage" Binding="{Binding Etage}" Width="80"/>
+                            <DataGridTextColumn Header="Catégorie" Binding="{Binding TypeChambre.Libelle}" Width="200"/>
+                            <DataGridTextColumn Header="Capacité" Binding="{Binding TypeChambre.Capacite}" Width="100"/>
+                            <DataGridTextColumn Header="Statut Actuel" Binding="{Binding Statut}" FontWeight="SemiBold" Width="150"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Ajout d'une nouvelle chambre -->
+                    <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" CornerRadius="8" Padding="15" Margin="0,15,0,0" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="Ajouter une Nouvelle Chambre" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" Margin="0,0,0,10"/>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Numéro :" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBox Text="{Binding NouveauNumeroChambre, UpdateSourceTrigger=PropertyChanged}" Width="100" Padding="5" Margin="0,0,15,0"/>
+
+                                <TextBlock Text="Étage :" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBox Text="{Binding NouvelEtage, UpdateSourceTrigger=PropertyChanged}" Width="60" Padding="5" Margin="0,0,15,0"/>
+
+                                <TextBlock Text="Catégorie :" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <ComboBox ItemsSource="{Binding TypesChambres}" SelectedValuePath="Id" DisplayMemberPath="Libelle"
+                                          SelectedValue="{Binding NouveauTypeChambreId}" Width="200" Margin="0,0,15,0"/>
+
+                                <Button Content="+ Ajouter la Chambre" Command="{Binding AjouterChambreCommand}"
+                                        Background="{StaticResource AccentBrush}" Foreground="White" FontWeight="Bold" Padding="15,6" Cursor="Hand" BorderThickness="0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- ONGLET 3 : RESERVATIONS &amp; PAIEMENTS (BO-06 / BO-07) -->
+                <Grid>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentTab}" Value="Reservations">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Barre de recherche Réservations (BO-14) -->
+                    <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" CornerRadius="8" Padding="12" Margin="0,0,0,15" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding SearchReservationQuery, UpdateSourceTrigger=PropertyChanged}"
+                                     Padding="8,6" FontSize="13" ToolTip="Rechercher par référence GUID, nom client, numéro de chambre..."/>
+                            <Button Grid.Column="1" Content="Rechercher" Command="{Binding ChargerReservationsCommand}"
+                                    Background="{StaticResource PrimaryBrush}" Foreground="White" FontWeight="SemiBold" Padding="15,6" Margin="10,0,0,0" Cursor="Hand" BorderThickness="0"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Tableau des Réservations -->
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding Reservations}" SelectedItem="{Binding SelectedReservation}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Référence (GUID)" Binding="{Binding Reference}" Width="150" FontFamily="Consolas"/>
+                            <DataGridTextColumn Header="Client" Binding="{Binding Client.Nom}" FontWeight="SemiBold" Width="140"/>
+                            <DataGridTextColumn Header="Chambre" Binding="{Binding Chambre.Numero}" Width="80"/>
+                            <DataGridTextColumn Header="Arrivée" Binding="{Binding DateArrivee, StringFormat={}{0:dd/MM/yyyy}}" Width="100"/>
+                            <DataGridTextColumn Header="Départ" Binding="{Binding DateDepart, StringFormat={}{0:dd/MM/yyyy}}" Width="100"/>
+                            <DataGridTextColumn Header="Total TTC" Binding="{Binding MontantTotal, StringFormat={}{0:N2} €}" FontWeight="Bold" Width="110"/>
+                            <DataGridTextColumn Header="Statut" Binding="{Binding Statut}" FontWeight="SemiBold" Width="120"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Panneau d'encaissement et Bon PDF (BO-07 / BO-10) -->
+                    <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" CornerRadius="8" Padding="15" Margin="0,15,0,0" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Encaissement Paiement -->
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Encaisser un Paiement (BO-07)" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" Margin="0,0,0,8"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Montant (€) :" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBox Text="{Binding MontantPaiement, UpdateSourceTrigger=PropertyChanged}" Width="90" Padding="5" Margin="0,0,15,0"/>
+
+                                    <TextBlock Text="Mode :" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <ComboBox SelectedItem="{Binding ModePaiementSelectionne}" Width="110" Margin="0,0,15,0">
+                                        <core:ModePaiement>Carte</core:ModePaiement>
+                                        <core:ModePaiement>Especes</core:ModePaiement>
+                                        <core:ModePaiement>Virement</core:ModePaiement>
+                                    </ComboBox>
+
+                                    <Button Content="Encaisser" Command="{Binding EnregistrerPaiementCommand}"
+                                            Background="{StaticResource SuccessBrush}" Foreground="White" FontWeight="Bold" Padding="15,6" Cursor="Hand" BorderThickness="0"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- Actions Bon PDF & Annulation -->
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="📄 Bon PDF &amp; QR Code" Command="{Binding GenererBonPdfCommand}"
+                                        Background="{StaticResource AccentBrush}" Foreground="White" FontWeight="Bold" Padding="14,8" Margin="0,0,10,0" Cursor="Hand" BorderThickness="0"/>
+                                <Button Content="Annuler Réservation" Command="{Binding AnnulerReservationCommand}"
+                                        Background="Transparent" Foreground="{StaticResource DangerBrush}" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1"
+                                        FontWeight="SemiBold" Padding="12,7" Cursor="Hand"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- ONGLET 4 : FICHES CLIENTS (BO-03) -->
+                <Grid>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentTab}" Value="Clients">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" CornerRadius="8" Padding="12" Margin="0,0,0,15" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding SearchClientQuery, UpdateSourceTrigger=PropertyChanged}"
+                                     Padding="8,6" FontSize="13" ToolTip="Rechercher par nom, prénom, email, téléphone..."/>
+                            <Button Grid.Column="1" Content="Rechercher" Command="{Binding ChargerClientsCommand}"
+                                     Background="{StaticResource PrimaryBrush}" Foreground="White" FontWeight="SemiBold" Padding="15,6" Margin="10,0,0,0" Cursor="Hand" BorderThickness="0"/>
+                        </Grid>
+                    </Border>
+
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding Clients}" SelectedItem="{Binding SelectedClient}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" FontWeight="Bold" Width="140"/>
+                            <DataGridTextColumn Header="Prénom" Binding="{Binding Prenom}" Width="140"/>
+                            <DataGridTextColumn Header="E-mail" Binding="{Binding Email}" Width="220"/>
+                            <DataGridTextColumn Header="Téléphone" Binding="{Binding Telephone}" Width="130"/>
+                            <DataGridTextColumn Header="Pièce d'Identité" Binding="{Binding PieceIdentite}" Width="150"/>
+                            <DataGridTextColumn Header="Date d'Inscription" Binding="{Binding DateCreation, StringFormat={}{0:dd/MM/yyyy}}" Width="140"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+
+                <!-- ONGLET 5 : EMPLOYES (BO-02 - Admin) -->
+                <Grid>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentTab}" Value="Employes">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" CornerRadius="8" Padding="12" Margin="0,0,0,15" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                        <TextBlock Text="Gestion des Comptes Employés &amp; Accès (Administrateur)" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}"/>
+                    </Border>
+
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding Employes}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" FontWeight="Bold" Width="160"/>
+                            <DataGridTextColumn Header="Prénom" Binding="{Binding Prenom}" Width="160"/>
+                            <DataGridTextColumn Header="E-mail / Identifiant" Binding="{Binding Email}" Width="250"/>
+                            <DataGridCheckBoxColumn Header="Actif" Binding="{Binding EstActif}" Width="80"/>
+                            <DataGridTemplateColumn Header="Action" Width="150">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="Activer / Désactiver"
+                                                Command="{Binding DataContext.BasculerStatutEmployeCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                CommandParameter="{Binding}"
+                                                Padding="8,3" FontSize="11" Cursor="Hand" Background="{StaticResource BackgroundBrush}"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+
+            </Grid>
         </Grid>
     </Grid>
 </Window>

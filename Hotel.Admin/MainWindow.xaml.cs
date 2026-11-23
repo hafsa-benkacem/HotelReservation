@@ -22,7 +22,7 @@ public partial class MainWindow : Window
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
         _viewModel.InitStaffInfo();
-        await _viewModel.ChargerStatistiquesAsync();
+        await _viewModel.ChargerDonneesAsync();
     }
 
     private void OnLogoutRequested()
