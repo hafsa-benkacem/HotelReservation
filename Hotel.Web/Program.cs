@@ -1,5 +1,7 @@
 using Hotel.Core;
+using Hotel.Core.Interfaces;
 using Hotel.Data;
+using Hotel.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,6 +15,10 @@ builder.Services.AddDbContext<HotelDbContext>(options =>
 builder.Services.AddIdentity<AppUser, IdentityRole>()
     .AddEntityFrameworkStores<HotelDbContext>()
     .AddDefaultTokenProviders();
+
+// Injection des Services Métier
+builder.Services.AddScoped<IReservationService, ReservationService>();
+builder.Services.AddScoped<IChambreService, ChambreService>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
