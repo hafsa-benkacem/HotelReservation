@@ -1,0 +1,87 @@
+using Hotel.Core;
+using Microsoft.AspNetCore.Identity;
+
+namespace Hotel.Data;
+
+public static class DbInitializer
+{
+    public static async Task SeedAsync(HotelDbContext context, UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager)
+    {
+        // 1. Rôles requis par le cahier des charges
+        string[] roles = ["Admin", "Employe", "Client"];
+        foreach (var role in roles)
+        {
+            if (!await roleManager.RoleExistsAsync(role))
+            {
+                await roleManager.CreateAsync(new IdentityRole(role));
+            }
+        }
+
+        // 2. Administrateur par défaut (Requis par Membre 1 : "seed de l'administrateur")
+        var adminEmail = "admin@hotel.com";
+        var adminUser = await userManager.FindByEmailAsync(adminEmail);
+        if (adminUser == null)
+        {
+            adminUser = new AppUser
+            {
+                UserName = adminEmail,
+                Email = adminEmail,
+                Nom = "Admin",
+                Prenom = "Principal",
+                EmailConfirmed = true,
+                EstActif = true
+            };
+
+            var result = await userManager.CreateAsync(adminUser, "Admin123$");
+            if (result.Succeeded)
+            {
+                await userManager.AddToRoleAsync(adminUser, "Admin");
+            }
+        }
+
+        // 3. Données de démarrage : Types de chambres, tarifs et chambres
+        if (!context.TypesChambres.Any())
+        {
+            var standard = new TypeChambre
+            {
+                Libelle = "Chambre Standard",
+                Description = "Chambre confortable avec lit double, salle de bain privée et Wi-Fi haut débit.",
+                Capacite = 2
+            };
+
+            var deluxe = new TypeChambre
+            {
+                Libelle = "Chambre Deluxe",
+                Description = "Chambre spacieuse avec vue panoramique, lit king size et minibar.",
+                Capacite = 3
+            };
+
+            var suite = new TypeChambre
+            {
+                Libelle = "Suite Présidentielle",
+                Description = "Suite de prestige avec grand salon séparé, jacuzzi et service VIP.",
+                Capacite = 4
+            };
+
+            context.TypesChambres.AddRange(standard, deluxe, suite);
+            await context.SaveChangesAsync();
+
+            var now = DateTime.UtcNow.Date;
+            context.Tarifs.AddRange(
+                new Tarif { TypeChambreId = standard.Id, Saison = "Standard 2026/2027", DateDebut = now, DateFin = now.AddYears(1), PrixNuit = 80m },
+                new Tarif { TypeChambreId = deluxe.Id, Saison = "Standard 2026/2027", DateDebut = now, DateFin = now.AddYears(1), PrixNuit = 140m },
+                new Tarif { TypeChambreId = suite.Id, Saison = "Standard 2026/2027", DateDebut = now, DateFin = now.AddYears(1), PrixNuit = 280m }
+            );
+
+            context.Chambres.AddRange(
+                new Chambre { Numero = "101", Etage = 1, Statut = StatutChambre.Disponible, TypeChambreId = standard.Id },
+                new Chambre { Numero = "102", Etage = 1, Statut = StatutChambre.Disponible, TypeChambreId = standard.Id },
+                new Chambre { Numero = "201", Etage = 2, Statut = StatutChambre.Disponible, TypeChambreId = deluxe.Id },
+                new Chambre { Numero = "202", Etage = 2, Statut = StatutChambre.Disponible, TypeChambreId = deluxe.Id },
+                new Chambre { Numero = "301", Etage = 3, Statut = StatutChambre.Disponible, TypeChambreId = suite.Id }
+            );
+
+            await context.SaveChangesAsync();
+        }
+    }
+}
