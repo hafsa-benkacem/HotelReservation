@@ -1,14 +1,28 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Hotel.Data;
 using Hotel.Web.Models;
 
 namespace Hotel.Web.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    private readonly HotelDbContext _context;
+
+    public HomeController(HotelDbContext context)
     {
-        return View();
+        _context = context;
+    }
+
+    public async Task<IActionResult> Index()
+    {
+        var types = await _context.TypesChambres
+            .Include(t => t.Tarifs)
+            .Include(t => t.Images)
+            .ToListAsync();
+
+        return View(types);
     }
 
     public IActionResult Privacy()

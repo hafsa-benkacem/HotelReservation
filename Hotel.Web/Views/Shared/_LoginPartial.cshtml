@@ -1,0 +1,48 @@
+@using Microsoft.AspNetCore.Identity
+@using Hotel.Core
+@inject SignInManager<AppUser> SignInManager
+@inject UserManager<AppUser> UserManager
+
+<ul class="navbar-nav align-items-center">
+@if (SignInManager.IsSignedIn(User))
+{
+    var currentUser = await UserManager.GetUserAsync(User);
+    var displayName = currentUser != null && !string.IsNullOrWhiteSpace(currentUser.Prenom)
+        ? $"{currentUser.Prenom} {currentUser.Nom}".Trim()
+        : User.Identity?.Name;
+
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle text-dark fw-semibold" href="#" id="navbarUserDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="me-1">👤</span> @displayName
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="navbarUserDropdown">
+            @if (User.IsInRole("Admin") || User.IsInRole("Employe"))
+            {
+                <li><h6 class="dropdown-header text-uppercase">Back-office</h6></li>
+                <li>
+                    <span class="dropdown-item-text">
+                        <span class="badge bg-primary">@(User.IsInRole("Admin") ? "Administrateur" : "Employé")</span>
+                    </span>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+            }
+            <li>
+                <form class="d-inline" asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="dropdown-item text-danger">
+                        Déconnexion
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </li>
+}
+else
+{
+    <li class="nav-item">
+        <a class="nav-link text-dark fw-semibold" asp-controller="Account" asp-action="Login">Connexion</a>
+    </li>
+    <li class="nav-item ms-lg-2">
+        <a class="btn btn-primary btn-sm px-3 fw-semibold" asp-controller="Account" asp-action="Register">Inscription</a>
+    </li>
+}
+</ul>

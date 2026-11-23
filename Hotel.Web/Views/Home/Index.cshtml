@@ -1,8 +1,61 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model IEnumerable<Hotel.Core.TypeChambre>
+@{
+    ViewData["Title"] = "Accueil - Réservez votre séjour";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="p-5 mb-4 bg-light rounded-3 shadow-sm border text-center">
+    <div class="container-fluid py-4">
+        <h1 class="display-5 fw-bold text-primary">Bienvenue à l'Hôtel Réservation</h1>
+        <p class="col-md-8 fs-5 mx-auto text-muted">
+            Découvrez nos chambres élégantes, profitez d'un confort exceptionnel et réservez votre séjour en ligne en toute simplicité.
+        </p>
+        @if (!User.Identity?.IsAuthenticated ?? true)
+        {
+            <div class="d-flex justify-content-center gap-3 mt-3">
+                <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg px-4 fw-semibold">Créer un compte</a>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-outline-secondary btn-lg px-4">Se connecter</a>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">Nos Types de Chambres</h2>
+        <p class="text-muted">Des hébergements adaptés à tous vos besoins, du voyage d'affaires aux vacances en famille.</p>
+    </div>
+
+    <div class="row g-4">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var type in Model)
+            {
+                var tarif = type.Tarifs.FirstOrDefault();
+                <div class="col-md-4">
+                    <div class="card h-100 shadow-sm border-0">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title fw-bold text-dark">@type.Libelle</h5>
+                            <p class="card-text text-muted flex-grow-1">@type.Description</p>
+                            <div class="mb-3">
+                                <span class="badge bg-secondary">👥 Capacité : @type.Capacite pers.</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                                <div>
+                                    <span class="fs-4 fw-bold text-primary">@(tarif != null ? $"{tarif.PrixNuit:N0} €" : "Sur demande")</span>
+                                    <span class="text-muted small"> / nuit</span>
+                                </div>
+                                <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary btn-sm">Réserver</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12 text-center text-muted">
+                <p>Aucune chambre n'est disponible pour le moment.</p>
+            </div>
+        }
+    </div>
 </div>
