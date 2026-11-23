@@ -31,6 +31,7 @@ public partial class App : Application
         services.AddScoped<IStaffAuthService, StaffAuthService>();
         services.AddScoped<IReservationService, ReservationService>();
         services.AddScoped<IChambreService, ChambreService>();
+        services.AddScoped<IPdfService, PdfService>();
         services.AddLogging();
 
         // 3. ViewModels

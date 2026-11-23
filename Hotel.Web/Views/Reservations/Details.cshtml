@@ -122,8 +122,11 @@
                                     </button>
                                 </form>
                             }
-                            <button onclick="window.print();" class="btn btn-gold">
-                                <i class="bi bi-printer me-1"></i> Imprimer le bon
+                            <a asp-action="TelechargerBonPdf" asp-route-reference="@Model.Reference" class="btn btn-gold">
+                                <i class="bi bi-file-earmark-pdf me-1"></i> Télécharger le bon PDF
+                            </a>
+                            <button onclick="window.print();" class="btn btn-outline-secondary">
+                                <i class="bi bi-printer me-1"></i> Imprimer
                             </button>
                         </div>
                     </div>

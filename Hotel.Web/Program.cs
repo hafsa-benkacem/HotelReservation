@@ -19,6 +19,7 @@ builder.Services.AddIdentity<AppUser, IdentityRole>()
 // Injection des Services Métier
 builder.Services.AddScoped<IReservationService, ReservationService>();
 builder.Services.AddScoped<IChambreService, ChambreService>();
+builder.Services.AddScoped<IPdfService, PdfService>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {

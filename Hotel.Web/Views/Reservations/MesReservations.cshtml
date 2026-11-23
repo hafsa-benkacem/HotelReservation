@@ -97,6 +97,9 @@
                                 </td>
                                 <td class="text-end pe-4">
                                     <div class="btn-group btn-group-sm">
+                                        <a asp-action="TelechargerBonPdf" asp-route-reference="@res.Reference" class="btn btn-outline-secondary" title="Télécharger le bon PDF">
+                                            <i class="bi bi-file-earmark-pdf text-danger"></i>
+                                        </a>
                                         <a asp-action="Details" asp-route-reference="@res.Reference" class="btn btn-outline-primary" title="Voir les détails">
                                             <i class="bi bi-eye"></i> Détails
                                         </a>

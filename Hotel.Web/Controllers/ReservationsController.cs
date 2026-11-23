@@ -14,6 +14,7 @@ public class ReservationsController : Controller
 {
     private readonly IReservationService _reservationService;
     private readonly IChambreService _chambreService;
+    private readonly IPdfService _pdfService;
     private readonly HotelDbContext _context;
     private readonly UserManager<AppUser> _userManager;
     private readonly ILogger<ReservationsController> _logger;
@@ -21,12 +22,14 @@ public class ReservationsController : Controller
     public ReservationsController(
         IReservationService reservationService,
         IChambreService chambreService,
+        IPdfService pdfService,
         HotelDbContext context,
         UserManager<AppUser> userManager,
         ILogger<ReservationsController> logger)
     {
         _reservationService = reservationService;
         _chambreService = chambreService;
+        _pdfService = pdfService;
         _context = context;
         _userManager = userManager;
         _logger = logger;
@@ -183,6 +186,34 @@ public class ReservationsController : Controller
         }
 
         return View(reservation);
+    }
+
+    [Authorize]
+    [HttpGet]
+    public async Task<IActionResult> TelechargerBonPdf(Guid reference)
+    {
+        var reservation = await _reservationService.ObtenirParReferenceAsync(reference);
+        if (reservation == null)
+        {
+            return NotFound();
+        }
+
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+        {
+            return Challenge();
+        }
+
+        var estStaff = User.IsInRole("Admin") || User.IsInRole("Employe");
+        if (!estStaff && reservation.Client?.UserId != user.Id)
+        {
+            return Forbid();
+        }
+
+        var pdfBytes = _pdfService.GenererBonReservationPdf(reservation);
+        var nomFichier = $"Bon_Reservation_{reservation.Reference.ToString()[..8]}.pdf";
+
+        return File(pdfBytes, "application/pdf", nomFichier);
     }
 
     [Authorize]
