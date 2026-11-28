@@ -22,6 +22,7 @@ builder.Services.AddScoped<IChambreService, ChambreService>();
 builder.Services.AddScoped<IPdfService, PdfService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IExcelExportService, ExcelExportService>();
+builder.Services.AddScoped<IAlerteService, AlerteService>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {

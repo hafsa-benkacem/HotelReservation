@@ -35,6 +35,7 @@ public partial class App : Application
         services.AddScoped<IPdfService, PdfService>();
         services.AddScoped<IEmailService, EmailService>();
         services.AddScoped<IExcelExportService, ExcelExportService>();
+        services.AddScoped<IAlerteService, AlerteService>();
         services.AddSingleton<Microsoft.Extensions.Configuration.IConfiguration>(new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build());
         services.AddLogging();
 

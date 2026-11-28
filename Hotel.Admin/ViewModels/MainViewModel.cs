@@ -19,6 +19,7 @@ public partial class MainViewModel : ObservableObject
     private readonly IPdfService _pdfService;
     private readonly IEmailService _emailService;
     private readonly IExcelExportService _excelExportService;
+    private readonly IAlerteService _alerteService;
 
     [ObservableProperty]
     private string _staffNomComplet = "Personnel";
@@ -112,6 +113,30 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private ObservableCollection<AppUser> _employes = new();
 
+    [ObservableProperty]
+    private string _nouveauNomEmploye = "";
+
+    [ObservableProperty]
+    private string _nouveauPrenomEmploye = "";
+
+    [ObservableProperty]
+    private string _nouvelEmailEmploye = "";
+
+    [ObservableProperty]
+    private string _nouveauPasswordEmploye = "Hotel2026$";
+
+    [ObservableProperty]
+    private string _nouveauRoleEmploye = "Employe";
+
+    // ==========================================
+    // 6. GESTION DES ALERTES (BO-08)
+    // ==========================================
+    [ObservableProperty]
+    private ObservableCollection<Alerte> _alertes = new();
+
+    [ObservableProperty]
+    private int _nbAlertesActives;
+
     public event Action? LogoutRequested;
 
     public MainViewModel(
@@ -119,13 +144,15 @@ public partial class MainViewModel : ObservableObject
         HotelDbContext context,
         IPdfService pdfService,
         IEmailService emailService,
-        IExcelExportService excelExportService)
+        IExcelExportService excelExportService,
+        IAlerteService alerteService)
     {
         _authService = authService;
         _context = context;
         _pdfService = pdfService;
         _emailService = emailService;
         _excelExportService = excelExportService;
+        _alerteService = alerteService;
         InitStaffInfo();
     }
 
@@ -147,6 +174,7 @@ public partial class MainViewModel : ObservableObject
     public async Task ChargerDonneesAsync()
     {
         await ChargerStatistiquesAsync();
+        await ChargerAlertesAsync();
         await ChargerChambresAsync();
         await ChargerReservationsAsync();
         await ChargerClientsAsync();
@@ -553,6 +581,87 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
+    public async Task AjouterEmployeAsync()
+    {
+        if (string.IsNullOrWhiteSpace(NouveauNomEmploye) ||
+            string.IsNullOrWhiteSpace(NouveauPrenomEmploye) ||
+            string.IsNullOrWhiteSpace(NouvelEmailEmploye) ||
+            string.IsNullOrWhiteSpace(NouveauPasswordEmploye))
+        {
+            MessageBox.Show("Veuillez renseigner tous les champs obligatoires (Nom, Prénom, E-mail, Mot de passe).", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        var emailClean = NouvelEmailEmploye.Trim();
+        var existe = await _context.Users.AnyAsync(u => u.Email == emailClean || u.UserName == emailClean);
+        if (existe)
+        {
+            MessageBox.Show("Un compte utilisateur avec cette adresse e-mail existe déjà (RG9).", "Doublon", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        var nouvelUser = new AppUser
+        {
+            UserName = emailClean,
+            Email = emailClean,
+            NormalizedUserName = emailClean.ToUpperInvariant(),
+            NormalizedEmail = emailClean.ToUpperInvariant(),
+            Nom = NouveauNomEmploye.Trim().ToUpperInvariant(),
+            Prenom = NouveauPrenomEmploye.Trim(),
+            EmailConfirmed = true,
+            EstActif = true
+        };
+
+        var hasher = new Microsoft.AspNetCore.Identity.PasswordHasher<AppUser>();
+        nouvelUser.PasswordHash = hasher.HashPassword(nouvelUser, NouveauPasswordEmploye);
+
+        _context.Users.Add(nouvelUser);
+        await _context.SaveChangesAsync();
+
+        var role = await _context.Roles.FirstOrDefaultAsync(r => r.Name == NouveauRoleEmploye);
+        if (role != null)
+        {
+            _context.UserRoles.Add(new Microsoft.AspNetCore.Identity.IdentityUserRole<string>
+            {
+                UserId = nouvelUser.Id,
+                RoleId = role.Id
+            });
+            await _context.SaveChangesAsync();
+        }
+
+        NouveauNomEmploye = "";
+        NouveauPrenomEmploye = "";
+        NouvelEmailEmploye = "";
+        NouveauPasswordEmploye = "Hotel2026$";
+
+        await ChargerEmployesAsync();
+        MessageBox.Show($"L'employé {nouvelUser.Prenom} {nouvelUser.Nom} ({NouveauRoleEmploye}) a été créé avec succès !",
+            "Compte Créé", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    [RelayCommand]
+    public async Task ReinitialiserMotDePasseEmployeAsync(AppUser? user)
+    {
+        if (user == null) return;
+
+        var confirm = MessageBox.Show($"Souhaitez-vous réinitialiser le mot de passe de {user.Prenom} {user.Nom} à 'Hotel2026$' ?",
+            "Réinitialisation", MessageBoxButton.YesNo, MessageBoxImage.Question);
+
+        if (confirm == MessageBoxResult.Yes)
+        {
+            var dbUser = await _context.Users.FindAsync(user.Id);
+            if (dbUser != null)
+            {
+                var hasher = new Microsoft.AspNetCore.Identity.PasswordHasher<AppUser>();
+                dbUser.PasswordHash = hasher.HashPassword(dbUser, "Hotel2026$");
+                await _context.SaveChangesAsync();
+                MessageBox.Show($"Le mot de passe de {dbUser.Prenom} {dbUser.Nom} a été réinitialisé à 'Hotel2026$'.",
+                    "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        }
+    }
+
+    [RelayCommand]
     public async Task BasculerStatutEmployeAsync(AppUser? user)
     {
         if (user == null) return;
@@ -566,6 +675,38 @@ public partial class MainViewModel : ObservableObject
             MessageBox.Show($"Le compte de {dbUser.Prenom} {dbUser.Nom} est désormais {(dbUser.EstActif ? "Activé" : "Désactivé")}.",
                 "Statut Employé", MessageBoxButton.OK, MessageBoxImage.Information);
         }
+    }
+
+    // ==========================================
+    // MÉTHODES ALERTES & INCIDENTS (BO-08)
+    // ==========================================
+    [RelayCommand]
+    public async Task ChargerAlertesAsync()
+    {
+        try
+        {
+            await _alerteService.GenererAlertesAutomatiquesAsync();
+            var items = await _alerteService.ObtenirAlertesActivesAsync();
+            Alertes = new ObservableCollection<Alerte>(items);
+            NbAlertesActives = items.Count;
+        }
+        catch { }
+    }
+
+    [RelayCommand]
+    public async Task MarquerAlerteLueAsync(Alerte? alerte)
+    {
+        if (alerte == null) return;
+        await _alerteService.MarquerCommeLueAsync(alerte.Id);
+        await ChargerAlertesAsync();
+    }
+
+    [RelayCommand]
+    public async Task MarquerToutesAlertesLuesAsync()
+    {
+        await _alerteService.MarquerToutesCommeLuesAsync();
+        await ChargerAlertesAsync();
+        MessageBox.Show("Toutes les alertes actives ont été marquées comme traitées.", "Alertes", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     [RelayCommand]
