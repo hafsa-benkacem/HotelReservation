@@ -20,6 +20,8 @@ builder.Services.AddIdentity<AppUser, IdentityRole>()
 builder.Services.AddScoped<IReservationService, ReservationService>();
 builder.Services.AddScoped<IChambreService, ChambreService>();
 builder.Services.AddScoped<IPdfService, PdfService>();
+builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddScoped<IExcelExportService, ExcelExportService>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {

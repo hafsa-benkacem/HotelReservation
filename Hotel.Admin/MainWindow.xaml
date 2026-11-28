@@ -277,17 +277,28 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Barre d'outils chambres -->
+                    <!-- Barre d'outils chambres (BO-05 / BO-09) -->
                     <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" CornerRadius="8" Padding="12" Margin="0,0,0,15" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Changer le statut de la chambre sélectionnée :" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,15,0"/>
-                            <Button Content="✓ Disponible" Command="{Binding ChangerStatutChambreCommand}" CommandParameter="Disponible"
-                                    Background="{StaticResource SuccessBrush}" Foreground="White" FontWeight="Bold" Padding="10,5" Margin="0,0,8,0" Cursor="Hand" BorderThickness="0"/>
-                            <Button Content="⚠ Maintenance" Command="{Binding ChangerStatutChambreCommand}" CommandParameter="Maintenance"
-                                    Background="{StaticResource WarningBrush}" Foreground="White" FontWeight="Bold" Padding="10,5" Margin="0,0,8,0" Cursor="Hand" BorderThickness="0"/>
-                            <Button Content="✗ Hors service" Command="{Binding ChangerStatutChambreCommand}" CommandParameter="HorsService"
-                                    Background="{StaticResource DangerBrush}" Foreground="White" FontWeight="Bold" Padding="10,5" Cursor="Hand" BorderThickness="0"/>
-                        </StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                <TextBlock Text="Changer le statut de la chambre sélectionnée :" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,15,0"/>
+                                <Button Content="✓ Disponible" Command="{Binding ChangerStatutChambreCommand}" CommandParameter="Disponible"
+                                        Background="{StaticResource SuccessBrush}" Foreground="White" FontWeight="Bold" Padding="10,5" Margin="0,0,8,0" Cursor="Hand" BorderThickness="0"/>
+                                <Button Content="⚠ Maintenance" Command="{Binding ChangerStatutChambreCommand}" CommandParameter="Maintenance"
+                                        Background="{StaticResource WarningBrush}" Foreground="White" FontWeight="Bold" Padding="10,5" Margin="0,0,8,0" Cursor="Hand" BorderThickness="0"/>
+                                <Button Content="✗ Hors service" Command="{Binding ChangerStatutChambreCommand}" CommandParameter="HorsService"
+                                        Background="{StaticResource DangerBrush}" Foreground="White" FontWeight="Bold" Padding="10,5" Cursor="Hand" BorderThickness="0"/>
+                            </StackPanel>
+
+                            <Button Grid.Column="1" Content="📥 Exporter Excel" Command="{Binding ExporterChambresExcelCommand}"
+                                    Background="{StaticResource PrimaryLightBrush}" Foreground="White" FontWeight="SemiBold" Padding="14,6" Cursor="Hand" BorderThickness="0"
+                                    ToolTip="Exporter l'inventaire complet des chambres au format Excel (BO-09)"/>
+                        </Grid>
                     </Border>
 
                     <!-- Tableau des Chambres -->
@@ -342,17 +353,25 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Barre de recherche Réservations (BO-14) -->
+                    <!-- Barre de recherche Réservations (BO-14) & Exports (BO-09) -->
                     <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" CornerRadius="8" Padding="12" Margin="0,0,0,15" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBox Grid.Column="0" Text="{Binding SearchReservationQuery, UpdateSourceTrigger=PropertyChanged}"
                                      Padding="8,6" FontSize="13" ToolTip="Rechercher par référence GUID, nom client, numéro de chambre..."/>
                             <Button Grid.Column="1" Content="Rechercher" Command="{Binding ChargerReservationsCommand}"
                                     Background="{StaticResource PrimaryBrush}" Foreground="White" FontWeight="SemiBold" Padding="15,6" Margin="10,0,0,0" Cursor="Hand" BorderThickness="0"/>
+                            <Button Grid.Column="2" Content="📥 Exporter Excel" Command="{Binding ExporterReservationsExcelCommand}"
+                                    Background="{StaticResource PrimaryLightBrush}" Foreground="White" FontWeight="SemiBold" Padding="14,6" Margin="10,0,0,0" Cursor="Hand" BorderThickness="0"
+                                    ToolTip="Exporter toutes les réservations au format Excel (BO-09)"/>
+                            <Button Grid.Column="3" Content="📄 Exporter CSV" Command="{Binding ExporterReservationsCsvCommand}"
+                                    Background="{StaticResource AccentDarkBrush}" Foreground="White" FontWeight="SemiBold" Padding="14,6" Margin="8,0,0,0" Cursor="Hand" BorderThickness="0"
+                                    ToolTip="Exporter toutes les réservations au format CSV (BO-09)"/>
                         </Grid>
                     </Border>
 
@@ -369,7 +388,7 @@
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <!-- Panneau d'encaissement et Bon PDF (BO-07 / BO-10) -->
+                    <!-- Panneau d'encaissement et Bon PDF (BO-07 / BO-10 / BO-11) -->
                     <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" CornerRadius="8" Padding="15" Margin="0,15,0,0" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -396,10 +415,13 @@
                                 </StackPanel>
                             </StackPanel>
 
-                            <!-- Actions Bon PDF & Annulation -->
+                            <!-- Actions Bon PDF, E-mail & Annulation -->
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                 <Button Content="📄 Bon PDF &amp; QR Code" Command="{Binding GenererBonPdfCommand}"
-                                        Background="{StaticResource AccentBrush}" Foreground="White" FontWeight="Bold" Padding="14,8" Margin="0,0,10,0" Cursor="Hand" BorderThickness="0"/>
+                                        Background="{StaticResource AccentBrush}" Foreground="White" FontWeight="Bold" Padding="13,8" Margin="0,0,8,0" Cursor="Hand" BorderThickness="0"/>
+                                <Button Content="📧 Renvoyer Bon E-mail" Command="{Binding EnvoyerEmailConfirmationCommand}"
+                                        Background="{StaticResource PrimaryBrush}" Foreground="White" FontWeight="Bold" Padding="13,8" Margin="0,0,8,0" Cursor="Hand" BorderThickness="0"
+                                        ToolTip="Envoyer le bon de réservation PDF par e-mail au client (BO-11)"/>
                                 <Button Content="Annuler Réservation" Command="{Binding AnnulerReservationCommand}"
                                         Background="Transparent" Foreground="{StaticResource DangerBrush}" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1"
                                         FontWeight="SemiBold" Padding="12,7" Cursor="Hand"/>

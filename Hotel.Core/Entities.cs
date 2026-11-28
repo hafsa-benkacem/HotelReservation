@@ -95,9 +95,14 @@ public class Reservation
     public DateTime DateCreation { get; set; } = DateTime.UtcNow;
     public ICollection<Paiement> Paiements { get; set; } = new List<Paiement>();
 
+    public decimal TotalPaye()
+    {
+        return Paiements.Sum(p => p.Montant);
+    }
+
     public decimal ResteAPayer()
     {
-        return MontantTotal - Paiements.Sum(p => p.Montant);
+        return MontantTotal - TotalPaye();
     }
 
     public void Annuler()

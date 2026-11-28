@@ -15,6 +15,7 @@ public class ReservationsController : Controller
     private readonly IReservationService _reservationService;
     private readonly IChambreService _chambreService;
     private readonly IPdfService _pdfService;
+    private readonly IEmailService _emailService;
     private readonly HotelDbContext _context;
     private readonly UserManager<AppUser> _userManager;
     private readonly ILogger<ReservationsController> _logger;
@@ -23,6 +24,7 @@ public class ReservationsController : Controller
         IReservationService reservationService,
         IChambreService chambreService,
         IPdfService pdfService,
+        IEmailService emailService,
         HotelDbContext context,
         UserManager<AppUser> userManager,
         ILogger<ReservationsController> logger)
@@ -30,6 +32,7 @@ public class ReservationsController : Controller
         _reservationService = reservationService;
         _chambreService = chambreService;
         _pdfService = pdfService;
+        _emailService = emailService;
         _context = context;
         _userManager = userManager;
         _logger = logger;
@@ -158,7 +161,32 @@ public class ReservationsController : Controller
             return View(model);
         }
 
-        TempData["Success"] = "Félicitations ! Votre réservation a été confirmée avec succès.";
+        // FO-04 / Sequence 10.1 : Génération du bon PDF et envoi asynchrone du courriel de confirmation
+        try
+        {
+            var reservationComplete = await _reservationService.ObtenirParReferenceAsync(result.Reservation.Reference);
+            if (reservationComplete != null)
+            {
+                var pdfBytes = _pdfService.GenererBonReservationPdf(reservationComplete);
+                _ = Task.Run(async () =>
+                {
+                    try
+                    {
+                        await _emailService.EnvoyerConfirmationReservationAsync(reservationComplete, pdfBytes);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Erreur lors de l'envoi asynchrone de l'e-mail pour la référence {Ref}", reservationComplete.Reference);
+                    }
+                });
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Impossible de préparer l'envoi d'e-mail pour la réservation {Ref}", result.Reservation.Reference);
+        }
+
+        TempData["Success"] = "Félicitations ! Votre réservation a été confirmée avec succès. Un e-mail contenant votre bon avec QR Code vous a été envoyé.";
         return RedirectToAction(nameof(Details), new { reference = result.Reservation.Reference });
     }
 

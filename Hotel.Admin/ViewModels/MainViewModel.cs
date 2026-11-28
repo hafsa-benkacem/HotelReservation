@@ -17,6 +17,8 @@ public partial class MainViewModel : ObservableObject
     private readonly IStaffAuthService _authService;
     private readonly HotelDbContext _context;
     private readonly IPdfService _pdfService;
+    private readonly IEmailService _emailService;
+    private readonly IExcelExportService _excelExportService;
 
     [ObservableProperty]
     private string _staffNomComplet = "Personnel";
@@ -112,11 +114,18 @@ public partial class MainViewModel : ObservableObject
 
     public event Action? LogoutRequested;
 
-    public MainViewModel(IStaffAuthService authService, HotelDbContext context, IPdfService pdfService)
+    public MainViewModel(
+        IStaffAuthService authService,
+        HotelDbContext context,
+        IPdfService pdfService,
+        IEmailService emailService,
+        IExcelExportService excelExportService)
     {
         _authService = authService;
         _context = context;
         _pdfService = pdfService;
+        _emailService = emailService;
+        _excelExportService = excelExportService;
         InitStaffInfo();
     }
 
@@ -361,6 +370,143 @@ public partial class MainViewModel : ObservableObject
         catch (Exception ex)
         {
             MessageBox.Show("Erreur lors de la génération du PDF : " + ex.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    [RelayCommand]
+    public async Task EnvoyerEmailConfirmationAsync(Reservation? res)
+    {
+        var targetRes = res ?? SelectedReservation;
+        if (targetRes == null)
+        {
+            MessageBox.Show("Veuillez d'abord sélectionner une réservation.", "Sélection", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(targetRes.Client?.Email))
+        {
+            MessageBox.Show("Le client sélectionné n'a pas d'adresse e-mail renseignée.", "Avertissement", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        try
+        {
+            var pdfBytes = _pdfService.GenererBonReservationPdf(targetRes);
+            await _emailService.EnvoyerConfirmationReservationAsync(targetRes, pdfBytes);
+            MessageBox.Show($"L'e-mail de confirmation avec le bon PDF a été envoyé avec succès à {targetRes.Client.Email} (BO-11).",
+                "E-mail Envoyé", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Erreur lors de l'envoi de l'e-mail : " + ex.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    // ==========================================
+    // EXPORTS EXCEL & CSV (BO-09)
+    // ==========================================
+    [RelayCommand]
+    public void ExporterChambresExcel()
+    {
+        try
+        {
+            if (Chambres.Count == 0)
+            {
+                MessageBox.Show("Aucune chambre à exporter.", "Export", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var bytes = _excelExportService.ExporterChambresExcel(Chambres);
+            var sfd = new Microsoft.Win32.SaveFileDialog
+            {
+                Filter = "Fichier Excel (*.xlsx)|*.xlsx",
+                FileName = $"Inventaire_Chambres_{DateTime.Now:yyyyMMdd_HHmm}.xlsx"
+            };
+
+            if (sfd.ShowDialog() == true)
+            {
+                File.WriteAllBytes(sfd.FileName, bytes);
+                var res = MessageBox.Show("Export Excel de l'inventaire des chambres réalisé avec succès ! Souhaitez-vous ouvrir le fichier maintenant ?",
+                    "Succès", MessageBoxButton.YesNo, MessageBoxImage.Information);
+                if (res == MessageBoxResult.Yes)
+                {
+                    Process.Start(new ProcessStartInfo(sfd.FileName) { UseShellExecute = true });
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Erreur lors de l'export Excel : " + ex.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    [RelayCommand]
+    public void ExporterReservationsExcel()
+    {
+        try
+        {
+            if (Reservations.Count == 0)
+            {
+                MessageBox.Show("Aucune réservation à exporter.", "Export", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var bytes = _excelExportService.ExporterReservationsExcel(Reservations);
+            var sfd = new Microsoft.Win32.SaveFileDialog
+            {
+                Filter = "Fichier Excel (*.xlsx)|*.xlsx",
+                FileName = $"Reservations_Hotel_{DateTime.Now:yyyyMMdd_HHmm}.xlsx"
+            };
+
+            if (sfd.ShowDialog() == true)
+            {
+                File.WriteAllBytes(sfd.FileName, bytes);
+                var res = MessageBox.Show("Export Excel des réservations réalisé avec succès ! Souhaitez-vous ouvrir le fichier maintenant ?",
+                    "Succès", MessageBoxButton.YesNo, MessageBoxImage.Information);
+                if (res == MessageBoxResult.Yes)
+                {
+                    Process.Start(new ProcessStartInfo(sfd.FileName) { UseShellExecute = true });
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Erreur lors de l'export Excel : " + ex.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    [RelayCommand]
+    public void ExporterReservationsCsv()
+    {
+        try
+        {
+            if (Reservations.Count == 0)
+            {
+                MessageBox.Show("Aucune réservation à exporter.", "Export", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var bytes = _excelExportService.ExporterReservationsCsv(Reservations);
+            var sfd = new Microsoft.Win32.SaveFileDialog
+            {
+                Filter = "Fichier CSV (*.csv)|*.csv",
+                FileName = $"Reservations_Hotel_{DateTime.Now:yyyyMMdd_HHmm}.csv"
+            };
+
+            if (sfd.ShowDialog() == true)
+            {
+                File.WriteAllBytes(sfd.FileName, bytes);
+                var res = MessageBox.Show("Export CSV des réservations réalisé avec succès ! Souhaitez-vous ouvrir le fichier maintenant ?",
+                    "Succès", MessageBoxButton.YesNo, MessageBoxImage.Information);
+                if (res == MessageBoxResult.Yes)
+                {
+                    Process.Start(new ProcessStartInfo(sfd.FileName) { UseShellExecute = true });
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Erreur lors de l'export CSV : " + ex.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 

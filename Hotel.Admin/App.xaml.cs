@@ -2,6 +2,7 @@ using System.Windows;
 using Hotel.Admin.Services;
 using Hotel.Admin.ViewModels;
 using Hotel.Admin.Views;
+using Hotel.Core;
 using Hotel.Core.Interfaces;
 using Hotel.Data;
 using Hotel.Services;
@@ -32,6 +33,9 @@ public partial class App : Application
         services.AddScoped<IReservationService, ReservationService>();
         services.AddScoped<IChambreService, ChambreService>();
         services.AddScoped<IPdfService, PdfService>();
+        services.AddScoped<IEmailService, EmailService>();
+        services.AddScoped<IExcelExportService, ExcelExportService>();
+        services.AddSingleton<Microsoft.Extensions.Configuration.IConfiguration>(new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build());
         services.AddLogging();
 
         // 3. ViewModels
