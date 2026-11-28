@@ -167,6 +167,84 @@ public class AccountController : Controller
         return View();
     }
 
+    [HttpGet]
+    [Authorize]
+    public async Task<IActionResult> Profil()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Challenge();
+
+        var client = await _context.Clients
+            .Include(c => c.Reservations)
+            .FirstOrDefaultAsync(c => c.UserId == user.Id || c.Email == user.Email);
+
+        var model = new ProfilViewModel
+        {
+            Nom = user.Nom,
+            Prenom = user.Prenom,
+            Email = user.Email ?? "",
+            Telephone = client?.Telephone ?? user.PhoneNumber,
+            PieceIdentite = client?.PieceIdentite,
+            DateCreation = client?.DateCreation ?? DateTime.UtcNow,
+            TotalReservations = client?.Reservations?.Count ?? 0
+        };
+
+        return View(model);
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Profil(ProfilViewModel model)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Challenge();
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        user.Nom = model.Nom.Trim();
+        user.Prenom = model.Prenom.Trim();
+        user.PhoneNumber = model.Telephone?.Trim();
+        await _userManager.UpdateAsync(user);
+
+        var client = await _context.Clients.FirstOrDefaultAsync(c => c.UserId == user.Id || c.Email == user.Email);
+        if (client != null)
+        {
+            client.Nom = user.Nom;
+            client.Prenom = user.Prenom;
+            client.Telephone = user.PhoneNumber;
+            client.PieceIdentite = model.PieceIdentite?.Trim();
+            await _context.SaveChangesAsync();
+        }
+
+        if (!string.IsNullOrWhiteSpace(model.NouveauMotDePasse))
+        {
+            if (string.IsNullOrWhiteSpace(model.AncienMotDePasse))
+            {
+                ModelState.AddModelError("AncienMotDePasse", "Veuillez renseigner votre mot de passe actuel pour le modifier.");
+                return View(model);
+            }
+
+            var passwordResult = await _userManager.ChangePasswordAsync(user, model.AncienMotDePasse, model.NouveauMotDePasse);
+            if (!passwordResult.Succeeded)
+            {
+                foreach (var err in passwordResult.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, err.Description);
+                }
+                return View(model);
+            }
+
+            await _signInManager.RefreshSignInAsync(user);
+        }
+
+        TempData["Success"] = "Vos informations de profil ont été enregistrées avec succès !";
+        return RedirectToAction(nameof(Profil));
+    }
+
     private IActionResult RedirectToLocal(string? returnUrl)
     {
         if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))

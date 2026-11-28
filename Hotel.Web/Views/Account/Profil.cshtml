@@ -1,0 +1,135 @@
+@model Hotel.Web.Models.ProfilViewModel
+@{
+    ViewData["Title"] = "Mon Profil Client - Grand Hôtel Prestige";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+
+            <!-- En-tête Profil -->
+            <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom">
+                <div>
+                    <h2 class="fw-bold mb-1" style="color: var(--primary-color);">✦ Mon Profil Client</h2>
+                    <p class="text-muted mb-0">Consultez et mettez à jour vos coordonnées personnelles et vos identifiants.</p>
+                </div>
+                <div>
+                    <span class="badge rounded-pill px-3 py-2" style="background-color: var(--accent-color); font-size: 0.9rem;">
+                        ✦ Client Privilège Prestige
+                    </span>
+                </div>
+            </div>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show mb-4 border-0 shadow-sm" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i> @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <form asp-action="Profil" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <div class="row g-4">
+                    <!-- Carte 1 : Informations personnelles -->
+                    <div class="col-md-7">
+                        <div class="card border-0 shadow-sm rounded-4 h-100">
+                            <div class="card-header bg-white border-bottom py-3">
+                                <h5 class="mb-0 fw-bold" style="color: var(--primary-color);">
+                                    <i class="bi bi-person-lines-fill me-2 text-warning"></i> Coordonnées &amp; Informations
+                                </h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label asp-for="Prenom" class="form-label fw-semibold"></label>
+                                        <input asp-for="Prenom" class="form-control" />
+                                        <span asp-validation-for="Prenom" class="text-danger small"></span>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label asp-for="Nom" class="form-label fw-semibold"></label>
+                                        <input asp-for="Nom" class="form-control" />
+                                        <span asp-validation-for="Nom" class="text-danger small"></span>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold">Adresse e-mail (Identifiant de connexion)</label>
+                                        <input type="text" class="form-control bg-light" value="@Model.Email" readonly disabled />
+                                        <small class="text-muted">L'adresse e-mail sert de clé unique d'authentification.</small>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label asp-for="Telephone" class="form-label fw-semibold"></label>
+                                        <input asp-for="Telephone" class="form-control" placeholder="+33 6 00 00 00 00" />
+                                        <span asp-validation-for="Telephone" class="text-danger small"></span>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label asp-for="PieceIdentite" class="form-label fw-semibold"></label>
+                                        <input asp-for="PieceIdentite" class="form-control" placeholder="CIN ou N° Passeport" />
+                                        <span asp-validation-for="PieceIdentite" class="text-danger small"></span>
+                                    </div>
+                                </div>
+
+                                <div class="mt-4 pt-3 border-top d-flex justify-content-between text-muted small">
+                                    <span>Membre depuis le : <strong>@Model.DateCreation.ToString("dd MMMM yyyy")</strong></span>
+                                    <span>Réservations effectuées : <strong>@Model.TotalReservations</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Carte 2 : Sécurité & Mot de passe -->
+                    <div class="col-md-5">
+                        <div class="card border-0 shadow-sm rounded-4 h-100">
+                            <div class="card-header bg-white border-bottom py-3">
+                                <h5 class="mb-0 fw-bold" style="color: var(--primary-color);">
+                                    <i class="bi bi-shield-lock-fill me-2 text-warning"></i> Sécurité du Compte
+                                </h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <p class="text-muted small mb-3">Laissez ces champs vides si vous ne souhaitez pas modifier votre mot de passe.</p>
+
+                                <div class="mb-3">
+                                    <label asp-for="AncienMotDePasse" class="form-label fw-semibold"></label>
+                                    <input asp-for="AncienMotDePasse" class="form-control" placeholder="••••••••" />
+                                    <span asp-validation-for="AncienMotDePasse" class="text-danger small"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="NouveauMotDePasse" class="form-label fw-semibold"></label>
+                                    <input asp-for="NouveauMotDePasse" class="form-control" placeholder="••••••••" />
+                                    <span asp-validation-for="NouveauMotDePasse" class="text-danger small"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="ConfirmerNouveauMotDePasse" class="form-label fw-semibold"></label>
+                                    <input asp-for="ConfirmerNouveauMotDePasse" class="form-control" placeholder="••••••••" />
+                                    <span asp-validation-for="ConfirmerNouveauMotDePasse" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Boutons de validation -->
+                    <div class="col-12 text-end mt-4">
+                        <a asp-controller="Reservations" asp-action="MesReservations" class="btn btn-outline-secondary px-4 me-2">
+                            Voir mes réservations
+                        </a>
+                        <button type="submit" class="btn btn-primary px-5 py-2 fw-semibold" style="background-color: var(--accent-color); border-color: var(--accent-color); color: white;">
+                            <i class="bi bi-check-lg me-1"></i> Enregistrer les modifications
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

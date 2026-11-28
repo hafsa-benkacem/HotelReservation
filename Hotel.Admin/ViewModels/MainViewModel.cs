@@ -137,6 +137,30 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private int _nbAlertesActives;
 
+    // ==========================================
+    // 7. GESTION DES TARIFS SAISONNIERS (BO-04)
+    // ==========================================
+    [ObservableProperty]
+    private ObservableCollection<Tarif> _tarifs = new();
+
+    [ObservableProperty]
+    private Tarif? _selectedTarif;
+
+    [ObservableProperty]
+    private int _nouveauTarifTypeChambreId;
+
+    [ObservableProperty]
+    private string _nouvelleSaison = "Haute Saison";
+
+    [ObservableProperty]
+    private DateTime _nouvelleDateDebut = DateTime.Today;
+
+    [ObservableProperty]
+    private DateTime _nouvelleDateFin = DateTime.Today.AddMonths(3);
+
+    [ObservableProperty]
+    private decimal _nouveauPrixNuit = 150m;
+
     public event Action? LogoutRequested;
 
     public MainViewModel(
@@ -178,6 +202,7 @@ public partial class MainViewModel : ObservableObject
         await ChargerChambresAsync();
         await ChargerReservationsAsync();
         await ChargerClientsAsync();
+        await ChargerTarifsAsync();
         if (IsAdmin)
         {
             await ChargerEmployesAsync();
@@ -707,6 +732,95 @@ public partial class MainViewModel : ObservableObject
         await _alerteService.MarquerToutesCommeLuesAsync();
         await ChargerAlertesAsync();
         MessageBox.Show("Toutes les alertes actives ont été marquées comme traitées.", "Alertes", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    // ==========================================
+    // MÉTHODES TARIFS SAISONNIERS (BO-04)
+    // ==========================================
+    [RelayCommand]
+    public async Task ChargerTarifsAsync()
+    {
+        try
+        {
+            var items = await _context.Tarifs
+                .Include(t => t.TypeChambre)
+                .OrderBy(t => t.TypeChambreId)
+                .ThenBy(t => t.DateDebut)
+                .ToListAsync();
+
+            Tarifs = new ObservableCollection<Tarif>(items);
+
+            if (NouveauTarifTypeChambreId == 0 && TypesChambres.Any())
+            {
+                NouveauTarifTypeChambreId = TypesChambres.First().Id;
+            }
+        }
+        catch { }
+    }
+
+    [RelayCommand]
+    public async Task AjouterTarifAsync()
+    {
+        if (NouveauTarifTypeChambreId <= 0)
+        {
+            MessageBox.Show("Veuillez sélectionner une catégorie de chambre.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(NouvelleSaison))
+        {
+            MessageBox.Show("Veuillez indiquer le nom de la saison (ex: Été, Hiver, Fêtes).", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        if (NouvelleDateFin <= NouvelleDateDebut)
+        {
+            MessageBox.Show("La date de fin de la saison doit être postérieure à la date de début (RG2).", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        if (NouveauPrixNuit <= 0)
+        {
+            MessageBox.Show("Le tarif par nuit doit être strictement positif.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        var tarif = new Tarif
+        {
+            TypeChambreId = NouveauTarifTypeChambreId,
+            Saison = NouvelleSaison.Trim(),
+            DateDebut = NouvelleDateDebut.Date,
+            DateFin = NouvelleDateFin.Date,
+            PrixNuit = NouveauPrixNuit
+        };
+
+        _context.Tarifs.Add(tarif);
+        await _context.SaveChangesAsync();
+
+        await ChargerTarifsAsync();
+        MessageBox.Show($"Tarif saisonnier de {tarif.PrixNuit:N2} € enregistré avec succès pour {tarif.Saison} (RG4) !",
+            "Tarif Enregistré", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    [RelayCommand]
+    public async Task SupprimerTarifAsync(Tarif? tarif)
+    {
+        var target = tarif ?? SelectedTarif;
+        if (target == null) return;
+
+        var confirm = MessageBox.Show($"Confirmez-vous la suppression du tarif '{target.Saison}' ({target.PrixNuit:N2} €) ?",
+            "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
+
+        if (confirm == MessageBoxResult.Yes)
+        {
+            var dbTarif = await _context.Tarifs.FindAsync(target.Id);
+            if (dbTarif != null)
+            {
+                _context.Tarifs.Remove(dbTarif);
+                await _context.SaveChangesAsync();
+                await ChargerTarifsAsync();
+            }
+        }
     }
 
     [RelayCommand]

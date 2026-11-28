@@ -130,6 +130,15 @@
                             <TextBlock Text="Employés (Admin)"/>
                         </StackPanel>
                     </Button>
+
+                    <!-- Visible uniquement si Administrateur (BO-04 / RG4) -->
+                    <Button Style="{StaticResource SidebarButtonStyle}" Command="{Binding SetTabCommand}" CommandParameter="Tarifs"
+                            Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🏷️" Margin="0,0,10,0"/>
+                            <TextBlock Text="Tarifs Saisonniers"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
 
                 <!-- Bas de menu : Version -->
@@ -609,6 +618,87 @@
                                 </StackPanel>
 
                                 <Button Content="+ Créer le Compte" Command="{Binding AjouterEmployeCommand}"
+                                        Background="{StaticResource AccentBrush}" Foreground="White" FontWeight="Bold" Padding="15,7" Margin="0,14,0,0" Cursor="Hand" BorderThickness="0"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- ONGLET 6 : TARIFS SAISONNIERS (BO-04 / RG4) -->
+                <Grid>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentTab}" Value="Tarifs">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" CornerRadius="8" Padding="12" Margin="0,0,0,15" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                        <TextBlock Text="Grille Tarifaire Saisonnière &amp; Périodes (Règle de gestion RG4)" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}"/>
+                    </Border>
+
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding Tarifs}" SelectedItem="{Binding SelectedTarif}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Catégorie de Chambre" Binding="{Binding TypeChambre.Libelle}" FontWeight="Bold" Width="200"/>
+                            <DataGridTextColumn Header="Saison / Période" Binding="{Binding Saison}" FontWeight="SemiBold" Width="180"/>
+                            <DataGridTextColumn Header="Date Début" Binding="{Binding DateDebut, StringFormat={}{0:dd/MM/yyyy}}" Width="120"/>
+                            <DataGridTextColumn Header="Date Fin" Binding="{Binding DateFin, StringFormat={}{0:dd/MM/yyyy}}" Width="120"/>
+                            <DataGridTextColumn Header="Prix par Nuit" Binding="{Binding PrixNuit, StringFormat={}{0:N2} €}" FontWeight="Bold" Width="140"/>
+                            <DataGridTemplateColumn Header="Action" Width="120">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="Supprimer"
+                                                Command="{Binding DataContext.SupprimerTarifCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                CommandParameter="{Binding}"
+                                                Padding="8,3" FontSize="11" Cursor="Hand" Background="{StaticResource DangerBrush}" Foreground="White" BorderThickness="0"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Formulaire d'ajout d'un tarif saisonnier (BO-04) -->
+                    <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" CornerRadius="8" Padding="15" Margin="0,15,0,0" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="Ajouter une Période Tarifaire Saisonnière (RG4)" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" Margin="0,0,0,10"/>
+                            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <StackPanel Margin="0,0,12,5">
+                                    <TextBlock Text="Catégorie :" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                                    <ComboBox ItemsSource="{Binding TypesChambres}" SelectedValuePath="Id" DisplayMemberPath="Libelle"
+                                              SelectedValue="{Binding NouveauTarifTypeChambreId}" Width="160" Height="28"/>
+                                </StackPanel>
+
+                                <StackPanel Margin="0,0,12,5">
+                                    <TextBlock Text="Nom de la Saison :" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                                    <TextBox Text="{Binding NouvelleSaison, UpdateSourceTrigger=PropertyChanged}" Width="130" Padding="5"/>
+                                </StackPanel>
+
+                                <StackPanel Margin="0,0,12,5">
+                                    <TextBlock Text="Date Début :" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                                    <DatePicker SelectedDate="{Binding NouvelleDateDebut}" Width="120"/>
+                                </StackPanel>
+
+                                <StackPanel Margin="0,0,12,5">
+                                    <TextBlock Text="Date Fin :" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                                    <DatePicker SelectedDate="{Binding NouvelleDateFin}" Width="120"/>
+                                </StackPanel>
+
+                                <StackPanel Margin="0,0,15,5">
+                                    <TextBlock Text="Prix / Nuit (€) :" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                                    <TextBox Text="{Binding NouveauPrixNuit, UpdateSourceTrigger=PropertyChanged}" Width="90" Padding="5"/>
+                                </StackPanel>
+
+                                <Button Content="+ Enregistrer le Tarif" Command="{Binding AjouterTarifCommand}"
                                         Background="{StaticResource AccentBrush}" Foreground="White" FontWeight="Bold" Padding="15,7" Margin="0,14,0,0" Cursor="Hand" BorderThickness="0"/>
                             </WrapPanel>
                         </StackPanel>
