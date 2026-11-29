@@ -261,6 +261,122 @@ public class ReservationsController : Controller
     }
 
     [Authorize]
+    [HttpGet]
+    public async Task<IActionResult> Payer(Guid reference)
+    {
+        var reservation = await _context.Reservations
+            .Include(r => r.Client)
+            .Include(r => r.Chambre).ThenInclude(c => c!.TypeChambre)
+            .Include(r => r.Paiements)
+            .FirstOrDefaultAsync(r => r.Reference == reference);
+
+        if (reservation == null)
+        {
+            return NotFound();
+        }
+
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+        {
+            return Challenge();
+        }
+
+        var estStaff = User.IsInRole("Admin") || User.IsInRole("Employe");
+        if (!estStaff && reservation.Client?.UserId != user.Id)
+        {
+            return Forbid();
+        }
+
+        var reste = reservation.ResteAPayer();
+        if (reste <= 0)
+        {
+            TempData["Success"] = "Cette réservation a déjà été intégralement réglée.";
+            return RedirectToAction(nameof(Details), new { reference = reservation.Reference });
+        }
+
+        var model = new PaiementEnLigneViewModel
+        {
+            Reference = reservation.Reference,
+            ReservationId = reservation.Id,
+            ChambreLibelle = reservation.Chambre?.TypeChambre?.Libelle ?? "Chambre Prestige",
+            NumeroChambre = reservation.Chambre?.Numero ?? "",
+            DatesSejour = $"Du {reservation.DateArrivee:dd/MM/yyyy} au {reservation.DateDepart:dd/MM/yyyy}",
+            MontantTotal = reservation.MontantTotal,
+            DejaPaye = reservation.TotalPaye(),
+            ResteAPayer = reste,
+            Montant = reste,
+            NomTitulaire = $"{reservation.Client?.Prenom} {reservation.Client?.Nom}".Trim()
+        };
+
+        return View(model);
+    }
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Payer(PaiementEnLigneViewModel model)
+    {
+        var reservation = await _context.Reservations
+            .Include(r => r.Client)
+            .Include(r => r.Paiements)
+            .FirstOrDefaultAsync(r => r.Reference == model.Reference);
+
+        if (reservation == null)
+        {
+            return NotFound();
+        }
+
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+        {
+            return Challenge();
+        }
+
+        var estStaff = User.IsInRole("Admin") || User.IsInRole("Employe");
+        if (!estStaff && reservation.Client?.UserId != user.Id)
+        {
+            return Forbid();
+        }
+
+        var reste = reservation.ResteAPayer();
+        if (model.Montant <= 0)
+        {
+            ModelState.AddModelError(nameof(model.Montant), "Le montant du paiement doit être supérieur à zéro.");
+            return View(model);
+        }
+
+        // Règle RG5 : Le montant cumulé des paiements ne peut pas dépasser le montant total
+        if (model.Montant > reste)
+        {
+            ModelState.AddModelError(nameof(model.Montant), $"Le montant ({model.Montant:N2} €) dépasse le reste à payer ({reste:N2} €) (Règle RG5).");
+            return View(model);
+        }
+
+        // Création du paiement par carte
+        var paiement = new Paiement
+        {
+            ReservationId = reservation.Id,
+            Montant = model.Montant,
+            Mode = ModePaiement.Carte,
+            DatePaiement = DateTime.UtcNow
+        };
+        _context.Paiements.Add(paiement);
+
+        // Mise à jour du statut de la réservation
+        if (reservation.Statut == StatutReservation.EnAttente)
+        {
+            reservation.Statut = StatutReservation.Confirmee;
+        }
+
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation("Paiement en ligne de {Montant} € effectué avec succès pour la réservation {Reference}", model.Montant, reservation.Reference);
+        TempData["Success"] = $"Paiement de {model.Montant:N2} € par carte bancaire validé avec succès ! Votre réservation est confirmée.";
+
+        return RedirectToAction(nameof(Details), new { reference = reservation.Reference });
+    }
+
+    [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Annuler(int id)

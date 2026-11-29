@@ -49,6 +49,7 @@ public class ReservationService : IReservationService
         var query = _context.Chambres
             .AsNoTracking()
             .Include(c => c.TypeChambre)
+                .ThenInclude(tc => tc.Images)
             .Where(c => c.Statut == StatutChambre.Disponible && !chambresReserveesIds.Contains(c.Id));
 
         if (typeChambreId.HasValue && typeChambreId.Value > 0)
@@ -83,9 +84,11 @@ public class ReservationService : IReservationService
                 TypeChambreId = chambre.TypeChambreId,
                 TypeLibelle = chambre.TypeChambre?.Libelle ?? string.Empty,
                 TypeDescription = chambre.TypeChambre?.Description,
-                Capacite = chambre.TypeChambre?.Capacite ?? 0,
+                Capacite = chambre.TypeChambre?.Capacite ?? 2,
                 NbNuits = nbNuits,
-                PrixTotal = prixTotal
+                PrixTotal = prixTotal,
+                ImageUrl = chambre.TypeChambre?.Images.FirstOrDefault(i => i.EstPrincipale)?.Chemin
+                        ?? chambre.TypeChambre?.Images.FirstOrDefault()?.Chemin
             });
         }
 

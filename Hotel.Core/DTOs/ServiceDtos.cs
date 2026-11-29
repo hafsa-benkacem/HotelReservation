@@ -12,6 +12,7 @@ public class ChambreDisponibleDto
     public int NbNuits { get; set; }
     public decimal PrixTotal { get; set; }
     public decimal PrixParNuitMoyen => NbNuits > 0 ? Math.Round(PrixTotal / NbNuits, 2) : PrixTotal;
+    public string? ImageUrl { get; set; }
 }
 
 public class ReservationRequestDto

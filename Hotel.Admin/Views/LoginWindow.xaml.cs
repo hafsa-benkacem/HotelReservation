@@ -29,6 +29,7 @@ public partial class LoginWindow : Window
     {
         // Ouverture de la fenêtre principale
         var mainWin = ((App)Application.Current).ServiceProvider.GetRequiredService<MainWindow>();
+        Application.Current.MainWindow = mainWin;
         mainWin.Show();
 
         // Fermeture de la fenêtre de connexion

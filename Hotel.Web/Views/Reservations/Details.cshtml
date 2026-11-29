@@ -113,7 +113,13 @@
                             <i class="bi bi-arrow-left me-1"></i> Mes réservations
                         </a>
 
-                        <div class="d-flex gap-2">
+                        <div class="d-flex gap-2 flex-wrap">
+                            @if (Model.ResteAPayer() > 0 && Model.Statut != Hotel.Core.StatutReservation.Annulee)
+                            {
+                                <a asp-action="Payer" asp-route-reference="@Model.Reference" class="btn btn-gold shadow-sm">
+                                    <i class="bi bi-credit-card me-1"></i> Régler le solde en ligne (@Model.ResteAPayer().ToString("N2") €)
+                                </a>
+                            }
                             @if (Model.Statut != Hotel.Core.StatutReservation.Annulee && Model.DateArrivee > DateTime.Today)
                             {
                                 <form asp-action="Annuler" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Êtes-vous sûr de vouloir annuler cette réservation ?');">
@@ -122,7 +128,7 @@
                                     </button>
                                 </form>
                             }
-                            <a asp-action="TelechargerBonPdf" asp-route-reference="@Model.Reference" class="btn btn-gold">
+                            <a asp-action="TelechargerBonPdf" asp-route-reference="@Model.Reference" class="btn btn-outline-primary">
                                 <i class="bi bi-file-earmark-pdf me-1"></i> Télécharger le bon PDF
                             </a>
                             <button onclick="window.print();" class="btn btn-outline-secondary">

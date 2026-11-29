@@ -39,6 +39,64 @@ public static class DbInitializer
             }
         }
 
+        // 2.b Employé par défaut (Pour tester le rôle Employé dans Hotel.Admin)
+        var employeEmail = "employe@hotel.com";
+        var employeUser = await userManager.FindByEmailAsync(employeEmail);
+        if (employeUser == null)
+        {
+            employeUser = new AppUser
+            {
+                UserName = employeEmail,
+                Email = employeEmail,
+                Nom = "Dupont",
+                Prenom = "Jean",
+                EmailConfirmed = true,
+                EstActif = true
+            };
+
+            var result = await userManager.CreateAsync(employeUser, "Employe123$");
+            if (result.Succeeded)
+            {
+                await userManager.AddToRoleAsync(employeUser, "Employe");
+            }
+        }
+
+        // 2.c Client par défaut (Pour tester le Front-office Web Hotel.Web)
+        var clientEmail = "client@hotel.com";
+        var clientUser = await userManager.FindByEmailAsync(clientEmail);
+        if (clientUser == null)
+        {
+            clientUser = new AppUser
+            {
+                UserName = clientEmail,
+                Email = clientEmail,
+                Nom = "Martin",
+                Prenom = "Sophie",
+                EmailConfirmed = true,
+                EstActif = true
+            };
+
+            var result = await userManager.CreateAsync(clientUser, "Client123$");
+            if (result.Succeeded)
+            {
+                await userManager.AddToRoleAsync(clientUser, "Client");
+
+                if (!context.Clients.Any(c => c.Email == clientEmail))
+                {
+                    context.Clients.Add(new Client
+                    {
+                        Nom = "Martin",
+                        Prenom = "Sophie",
+                        Email = clientEmail,
+                        Telephone = "0612345678",
+                        PieceIdentite = "CIN-AB123456",
+                        UserId = clientUser.Id
+                    });
+                    await context.SaveChangesAsync();
+                }
+            }
+        }
+
         // 3. Données de démarrage : Types de chambres, tarifs et chambres
         if (!context.TypesChambres.Any())
         {

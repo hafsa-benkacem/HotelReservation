@@ -68,6 +68,7 @@ public partial class App : Application
         base.OnStartup(e);
 
         var loginWindow = ServiceProvider.GetRequiredService<LoginWindow>();
+        MainWindow = loginWindow;
         loginWindow.Show();
     }
 

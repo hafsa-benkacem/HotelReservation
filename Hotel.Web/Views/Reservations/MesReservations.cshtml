@@ -97,6 +97,12 @@
                                 </td>
                                 <td class="text-end pe-4">
                                     <div class="btn-group btn-group-sm">
+                                        @if (res.ResteAPayer() > 0 && res.Statut != Hotel.Core.StatutReservation.Annulee)
+                                        {
+                                            <a asp-action="Payer" asp-route-reference="@res.Reference" class="btn btn-gold" title="Payer en ligne">
+                                                <i class="bi bi-credit-card me-1"></i> Payer
+                                            </a>
+                                        }
                                         <a asp-action="TelechargerBonPdf" asp-route-reference="@res.Reference" class="btn btn-outline-secondary" title="Télécharger le bon PDF">
                                             <i class="bi bi-file-earmark-pdf text-danger"></i>
                                         </a>
