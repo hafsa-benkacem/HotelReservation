@@ -13,8 +13,8 @@
 
     <li class="nav-item dropdown">
         <a class="nav-link dropdown-toggle text-light fw-semibold d-flex align-items-center gap-2" href="#" id="navbarUserDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <span class="rounded-circle bg-white text-dark d-inline-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 0.85rem;">
-                <i class="bi bi-person-fill"></i>
+            <span class="rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 0.85rem; background: rgba(212, 175, 106, 0.22); color: #D4AF6A; border: 1px solid rgba(212, 175, 106, 0.5);">
+                <i data-lucide="user" class="lucide-icon"></i>
             </span>
             <span>@displayName</span>
         </a>
@@ -31,19 +31,19 @@
             }
             <li>
                 <a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Account" asp-action="Profil">
-                    <i class="bi bi-person-gear text-warning"></i> Mon Profil
+                    <i data-lucide="user-cog" class="lucide-icon text-accent"></i> Mon Profil
                 </a>
             </li>
             <li>
                 <a class="dropdown-item d-flex align-items-center gap-2" asp-controller="Reservations" asp-action="MesReservations">
-                    <i class="bi bi-calendar-check text-primary"></i> Mes réservations
+                    <i data-lucide="calendar-check" class="lucide-icon text-primary"></i> Mes réservations
                 </a>
             </li>
             <li><hr class="dropdown-divider"></li>
             <li>
                 <form class="d-inline" asp-controller="Account" asp-action="Logout" method="post">
                     <button type="submit" class="dropdown-item text-danger d-flex align-items-center gap-2">
-                        <i class="bi bi-box-arrow-right"></i> Déconnexion
+                        <i data-lucide="log-out" class="lucide-icon"></i> Déconnexion
                     </button>
                 </form>
             </li>
@@ -53,13 +53,16 @@
 else
 {
     <li class="nav-item">
-        <a class="nav-link text-light me-2" asp-controller="Account" asp-action="Login">
-            <i class="bi bi-box-arrow-in-right me-1"></i> Connexion
+        <a class="btn btn-sm d-inline-flex align-items-center justify-content-center me-2 shadow-sm"
+           style="width: 36px; height: 36px; padding: 0 !important; background-color: #FAF8F3 !important; color: #111111 !important; border: 1px solid #DFDBD0 !important;"
+           asp-controller="Account" asp-action="Login"
+           title="Connexion" aria-label="Connexion">
+            <i data-lucide="log-in" class="lucide-icon" style="color: #111111; stroke: #111111;"></i>
         </a>
     </li>
     <li class="nav-item">
-        <a class="btn btn-gold btn-sm px-3 shadow-sm" asp-controller="Account" asp-action="Register">
-            <i class="bi bi-person-plus me-1"></i> Inscription
+        <a class="btn btn-gold btn-sm px-3 shadow-sm d-flex align-items-center gap-1" asp-controller="Account" asp-action="Register">
+            <i data-lucide="user-plus" class="lucide-icon"></i> Inscription
         </a>
     </li>
 }

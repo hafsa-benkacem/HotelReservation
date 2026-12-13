@@ -5,40 +5,68 @@
 
 <div class="container py-5">
     <div class="row justify-content-center">
-        <div class="col-lg-8">
+        <div class="col-lg-9">
             <div class="luxury-card shadow-lg">
                 <div class="card-gold-bar"></div>
                 <div class="p-4 p-md-5">
                     <div class="text-center mb-4">
                         <span class="badge badge-gold mb-2">Étape Finale</span>
-                        <h1 class="h3 font-serif fw-bold">Récapitulatif de Votre Réservation</h1>
-                        <p class="text-muted small">Veuillez vérifier les informations de votre séjour avant de confirmer.</p>
+                        <h1 class="h3 font-serif fw-bold">Personnalisez &amp; Confirmez Votre Séjour</h1>
+                        <p class="text-muted small">Ajoutez des prestations sur-mesure et appliquez un code privilège avant de confirmer.</p>
                     </div>
 
                     <form asp-action="Confirmer" method="post">
                         <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
 
                         <input type="hidden" asp-for="ChambreId" />
+                        <input type="hidden" asp-for="NumeroChambre" />
+                        <input type="hidden" asp-for="TypeChambreLibelle" />
+                        <input type="hidden" asp-for="TypeChambreDescription" />
                         <input type="hidden" asp-for="DateArrivee" />
                         <input type="hidden" asp-for="DateDepart" />
                         <input type="hidden" asp-for="NbPersonnes" />
+                        <input type="hidden" asp-for="NbNuits" />
+                        <input type="hidden" asp-for="MontantHebergement" />
+                        <input type="hidden" asp-for="MontantTotal" />
+                        <input type="hidden" asp-for="ClientNom" />
+                        <input type="hidden" asp-for="ClientPrenom" />
+                        <input type="hidden" asp-for="ClientEmail" />
+                        <input type="hidden" asp-for="ClientTelephone" />
 
                         <!-- Détails de la Chambre -->
                         <div class="card p-3 mb-4 bg-light border-0 rounded-3">
-                            <h5 class="font-serif fw-bold mb-2">@Model.TypeChambreLibelle</h5>
-                            <p class="text-muted small mb-2">@Model.TypeChambreDescription</p>
-                            <div class="text-dark small">
-                                <i class="bi bi-door-closed text-muted me-1"></i> Chambre attribuée : <strong>N° @Model.NumeroChambre</strong>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <div>
+                                    <h5 class="font-serif fw-bold mb-1">@Model.TypeChambreLibelle</h5>
+                                    <p class="text-muted small mb-1">@Model.TypeChambreDescription</p>
+                                    <div class="text-dark small">
+                                        <i data-lucide="door-closed" class="lucide-icon text-muted me-1"></i> Chambre attribuée : <strong>N° @Model.NumeroChambre</strong>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <span class="small text-muted d-block">Hébergement (@Model.NbNuits nuits)</span>
+                                    <strong class="fs-5 text-primary font-serif">@Model.MontantHebergement.ToString("N2") DH</strong>
+                                </div>
                             </div>
                         </div>
 
                         <!-- Détails du Séjour -->
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small fw-semibold text-muted text-uppercase">Dates de votre séjour</span>
+                            <a asp-action="Rechercher"
+                               asp-route-arrivee="@Model.DateArrivee.ToString("yyyy-MM-dd")"
+                               asp-route-depart="@Model.DateDepart.ToString("yyyy-MM-dd")"
+                               asp-route-nbPersonnes="@Model.NbPersonnes"
+                               class="btn btn-sm btn-outline-secondary">
+                                <i data-lucide="calendar" class="lucide-icon"></i> Modifier les dates
+                            </a>
+                        </div>
                         <div class="row g-3 mb-4">
                             <div class="col-md-6">
                                 <div class="p-3 border rounded-3 bg-white">
                                     <div class="text-muted small">Date d'arrivée</div>
                                     <div class="fw-bold text-dark fs-5">
-                                        <i class="bi bi-calendar-event text-primary me-2"></i> @Model.DateArrivee.ToString("dddd dd MMMM yyyy")
+                                        <i data-lucide="calendar" class="lucide-icon text-primary me-2"></i> @Model.DateArrivee.ToString("dddd dd MMMM yyyy")
                                     </div>
                                     <div class="text-muted small mt-1">À partir de 15h00</div>
                                 </div>
@@ -47,11 +75,74 @@
                                 <div class="p-3 border rounded-3 bg-white">
                                     <div class="text-muted small">Date de départ</div>
                                     <div class="fw-bold text-dark fs-5">
-                                        <i class="bi bi-calendar-check text-primary me-2"></i> @Model.DateDepart.ToString("dddd dd MMMM yyyy")
+                                        <i data-lucide="calendar-check" class="lucide-icon text-primary me-2"></i> @Model.DateDepart.ToString("dddd dd MMMM yyyy")
                                     </div>
                                     <div class="text-muted small mt-1">Jusqu'à 12h00</div>
                                 </div>
                             </div>
+                        </div>
+
+                        <!-- Extras & Prestations -->
+                        @if (Model.PrestationsDisponibles.Any())
+                        {
+                            <div class="card p-3 mb-4 border rounded-3">
+                                <h6 class="fw-bold text-primary mb-1">
+                                    <i data-lucide="sparkles" class="lucide-icon text-accent me-1"></i> Extras &amp; Prestations Sur-Mesure
+                                </h6>
+                                <p class="text-muted small mb-3">Enrichissez votre séjour à Maison Zellige (calculé automatiquement selon votre durée et nombre de voyageurs).</p>
+
+                                <div class="row g-2">
+                                    @foreach (var p in Model.PrestationsDisponibles)
+                                    {
+                                        var mult = p.ModeTarification switch
+                                        {
+                                            Hotel.Core.ModeTarificationPrestation.ParNuit => Math.Max(1, Model.NbNuits),
+                                            Hotel.Core.ModeTarificationPrestation.ParPersonneParNuit => Math.Max(1, Model.NbNuits) * Math.Max(1, Model.NbPersonnes),
+                                            _ => 1
+                                        };
+                                        var coutTotalExtra = p.PrixUnitaire * mult;
+                                        var modeLibelle = p.ModeTarification switch
+                                        {
+                                            Hotel.Core.ModeTarificationPrestation.ParNuit => "/ nuit",
+                                            Hotel.Core.ModeTarificationPrestation.ParPersonneParNuit => "/ pers. / nuit",
+                                            _ => "/ séjour"
+                                        };
+                                        var estCoche = Model.SelectedPrestationIds.Contains(p.Id);
+
+                                        <div class="col-md-6">
+                                            <label class="d-flex align-items-start gap-2 p-2 border rounded-3 h-100 bg-light bg-opacity-50" style="cursor: pointer;">
+                                                <input type="checkbox"
+                                                       name="SelectedPrestationIds"
+                                                       value="@p.Id"
+                                                       class="form-check-input mt-1 extra-checkbox"
+                                                       data-amount="@coutTotalExtra.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                                                       @(estCoche ? "checked" : null) />
+                                                <div class="flex-grow-1">
+                                                    <div class="d-flex justify-content-between align-items-baseline gap-2">
+                                                        <span class="fw-semibold text-dark small">@p.Libelle</span>
+                                                        <span class="badge badge-gold">+@coutTotalExtra.ToString("N0") DH</span>
+                                                    </div>
+                                                    <div class="text-muted" style="font-size: 0.76rem;">
+                                                        @p.PrixUnitaire.ToString("N0") DH @modeLibelle · @p.Description
+                                                    </div>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        <!-- Code Promo -->
+                        <div class="card p-3 mb-4 border rounded-3">
+                            <h6 class="fw-bold text-primary mb-2">
+                                <i data-lucide="ticket" class="lucide-icon text-accent me-1"></i> Code Promotionnel
+                            </h6>
+                            <div class="input-group">
+                                <input asp-for="CodePromo" id="inputCodePromo" class="form-control text-uppercase" placeholder="Ex : ZELLIGE15 ou BIENVENUE200" />
+                                <button type="button" id="btnVerifierPromo" class="btn btn-emerald px-4">Appliquer</button>
+                            </div>
+                            <div id="promoFeedback" class="small mt-2"></div>
                         </div>
 
                         <!-- Informations Client -->
@@ -59,28 +150,42 @@
                             <h6 class="fw-bold text-primary mb-2">Informations du Client</h6>
                             <div class="row small text-muted g-2">
                                 <div class="col-sm-6">
-                                    <i class="bi bi-person me-1"></i> Nom & Prénom : <strong class="text-dark">@Model.ClientPrenom @Model.ClientNom</strong>
+                                    <i data-lucide="user" class="lucide-icon me-1"></i> Nom &amp; Prénom : <strong class="text-dark">@Model.ClientPrenom @Model.ClientNom</strong>
                                 </div>
                                 <div class="col-sm-6">
-                                    <i class="bi bi-envelope me-1"></i> E-mail : <strong class="text-dark">@Model.ClientEmail</strong>
+                                    <i data-lucide="mail" class="lucide-icon me-1"></i> E-mail : <strong class="text-dark">@Model.ClientEmail</strong>
                                 </div>
                                 <div class="col-sm-6">
-                                    <i class="bi bi-telephone me-1"></i> Téléphone : <strong class="text-dark">@(Model.ClientTelephone ?? "Non renseigné")</strong>
+                                    <i data-lucide="phone" class="lucide-icon me-1"></i> Téléphone : <strong class="text-dark">@(Model.ClientTelephone ?? "Non renseigné")</strong>
                                 </div>
                                 <div class="col-sm-6">
-                                    <i class="bi bi-people me-1"></i> Voyageurs : <strong class="text-dark">@Model.NbPersonnes personne(s)</strong>
+                                    <i data-lucide="users" class="lucide-icon me-1"></i> Voyageurs : <strong class="text-dark">@Model.NbPersonnes personne(s)</strong>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Tarif & Total -->
-                        <div class="d-flex justify-content-between align-items-center p-3 rounded-3 mb-4" style="background-color: rgba(201, 162, 77, 0.12); border: 1px solid var(--accent);">
-                            <div>
-                                <div class="fw-bold text-dark">Montant Total du Séjour (@Model.NbNuits nuits)</div>
-                                <div class="text-muted small">Taxes et services hôteliers inclus</div>
+                        <!-- Tarif & Total Dynamique -->
+                        <div class="p-3 rounded-3 mb-4" style="background-color: rgba(212, 175, 106, 0.14); border: 1px solid var(--accent);">
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span>Hébergement (@Model.NbNuits nuits) :</span>
+                                <span>@Model.MontantHebergement.ToString("N2") DH</span>
                             </div>
-                            <div class="text-end">
-                                <span class="fs-2 fw-bold text-primary font-serif">@Model.MontantTotal.ToString("N2") €</span>
+                            <div class="d-flex justify-content-between small text-muted mb-1" id="rowExtras" style="display: none !important;">
+                                <span>Extras &amp; Prestations :</span>
+                                <span id="lblExtrasTotal" class="fw-semibold text-dark">+0.00 DH</span>
+                            </div>
+                            <div class="d-flex justify-content-between small text-success mb-2" id="rowRemise" style="display: none !important;">
+                                <span>Remise Code Promo :</span>
+                                <span id="lblRemiseTotal" class="fw-semibold">-0.00 DH</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center pt-2 border-top border-warning-subtle">
+                                <div>
+                                    <div class="fw-bold text-dark">Montant Total du Séjour</div>
+                                    <div class="text-muted small">TVA 10% incluse (taxe de séjour en sus sur facture)</div>
+                                </div>
+                                <div class="text-end">
+                                    <span id="lblMontantFinal" class="fs-2 fw-bold text-primary font-serif">@Model.MontantTotal.ToString("N2") DH</span>
+                                </div>
                             </div>
                         </div>
 
@@ -89,11 +194,11 @@
                                asp-route-arrivee="@Model.DateArrivee.ToString("yyyy-MM-dd")"
                                asp-route-depart="@Model.DateDepart.ToString("yyyy-MM-dd")"
                                asp-route-nbPersonnes="@Model.NbPersonnes"
-                               class="btn btn-outline-secondary py-2 flex-grow-1">
-                                <i class="bi bi-arrow-left me-1"></i> Modifier mes dates
+                               class="btn btn-outline-secondary py-2">
+                                <i data-lucide="arrow-left" class="lucide-icon"></i> Modifier mes dates
                             </a>
-                            <button type="submit" class="btn btn-gold py-2 px-4 flex-grow-2 fs-6">
-                                <i class="bi bi-check-circle-fill me-2"></i> Confirmer la Réservation
+                            <button type="submit" class="btn btn-gold py-2 px-4 flex-grow-1 fs-6">
+                                <i data-lucide="check-circle-2" class="lucide-icon"></i> Confirmer la Réservation
                             </button>
                         </div>
                     </form>
@@ -102,3 +207,78 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const baseHebergement = @Model.MontantHebergement.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+            let remise = 0;
+
+            const checkboxes = document.querySelectorAll('.extra-checkbox');
+            const rowExtras = document.getElementById('rowExtras');
+            const lblExtras = document.getElementById('lblExtrasTotal');
+            const rowRemise = document.getElementById('rowRemise');
+            const lblRemise = document.getElementById('lblRemiseTotal');
+            const lblFinal = document.getElementById('lblMontantFinal');
+            const btnPromo = document.getElementById('btnVerifierPromo');
+            const inputPromo = document.getElementById('inputCodePromo');
+            const promoFeedback = document.getElementById('promoFeedback');
+
+            function fmt(v) {
+                return v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' DH';
+            }
+
+            function recalc() {
+                let extras = 0;
+                checkboxes.forEach(cb => {
+                    if (cb.checked) extras += parseFloat(cb.dataset.amount || '0');
+                });
+
+                if (extras > 0) {
+                    rowExtras.style.setProperty('display', 'flex', 'important');
+                    lblExtras.innerText = '+' + fmt(extras);
+                } else {
+                    rowExtras.style.setProperty('display', 'none', 'important');
+                }
+
+                if (remise > 0) {
+                    rowRemise.style.setProperty('display', 'flex', 'important');
+                    lblRemise.innerText = '-' + fmt(remise);
+                } else {
+                    rowRemise.style.setProperty('display', 'none', 'important');
+                }
+
+                const total = Math.max(0, baseHebergement - remise) + extras;
+                lblFinal.innerText = fmt(total);
+            }
+
+            checkboxes.forEach(cb => cb.addEventListener('change', recalc));
+
+            if (btnPromo) {
+                btnPromo.addEventListener('click', async function () {
+                    const code = (inputPromo.value || '').trim();
+                    if (!code) {
+                        remise = 0;
+                        promoFeedback.className = 'small mt-2 text-muted';
+                        promoFeedback.innerText = 'Saisissez un code promo.';
+                        recalc();
+                        return;
+                    }
+
+                    const res = await fetch(`@Url.Action("ValiderPromo", "Reservations")?code=${encodeURIComponent(code)}&montantBase=${baseHebergement}`);
+                    const data = await res.json();
+                    if (data.estValide) {
+                        remise = parseFloat(data.montantRemise || '0');
+                        promoFeedback.className = 'small mt-2 text-success fw-semibold';
+                        promoFeedback.innerText = data.message;
+                    } else {
+                        remise = 0;
+                        promoFeedback.className = 'small mt-2 text-danger fw-semibold';
+                        promoFeedback.innerText = data.message;
+                    }
+                    recalc();
+                });
+            }
+        })();
+    </script>
+}

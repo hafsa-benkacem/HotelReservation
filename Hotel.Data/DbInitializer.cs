@@ -141,5 +141,89 @@ public static class DbInitializer
 
             await context.SaveChangesAsync();
         }
+
+        // 4. Données de démarrage : Prestations / Extras
+        if (!context.Prestations.Any())
+        {
+            context.Prestations.AddRange(
+                new Prestation
+                {
+                    Libelle = "Petit-déjeuner Beldi & Continental",
+                    Description = "Servi en salle ou sur votre terrasse privée chaque matin.",
+                    Categorie = "Restauration",
+                    PrixUnitaire = 150m,
+                    ModeTarification = ModeTarificationPrestation.ParPersonneParNuit,
+                    EstActif = true
+                },
+                new Prestation
+                {
+                    Libelle = "Rituel Hammam & Massage Royal (60 min)",
+                    Description = "Soin signature aux huiles d'argan et fleurs d'oranger au Spa.",
+                    Categorie = "Bien-être",
+                    PrixUnitaire = 650m,
+                    ModeTarification = ModeTarificationPrestation.ParSejour,
+                    EstActif = true
+                },
+                new Prestation
+                {
+                    Libelle = "Transfert Aéroport VIP (Aller-Retour)",
+                    Description = "Chauffeur privé en berline climatisée avec accueil personnalisé.",
+                    Categorie = "Transport",
+                    PrixUnitaire = 450m,
+                    ModeTarification = ModeTarificationPrestation.ParSejour,
+                    EstActif = true
+                },
+                new Prestation
+                {
+                    Libelle = "Dîner Gastronomique 3 Services",
+                    Description = "Menu dégustation du chef à la Table d'Or (hors boissons).",
+                    Categorie = "Restauration",
+                    PrixUnitaire = 480m,
+                    ModeTarification = ModeTarificationPrestation.ParPersonneParNuit,
+                    EstActif = true
+                },
+                new Prestation
+                {
+                    Libelle = "Départ Tardif (Late Check-out 16h00)",
+                    Description = "Profitez de votre suite jusqu'à 16h00 le jour du départ.",
+                    Categorie = "Confort",
+                    PrixUnitaire = 350m,
+                    ModeTarification = ModeTarificationPrestation.ParSejour,
+                    EstActif = true
+                }
+            );
+            await context.SaveChangesAsync();
+        }
+
+        // 5. Données de démarrage : Codes Promotionnels
+        if (!context.CodesPromo.Any())
+        {
+            var today = DateTime.UtcNow.Date;
+            context.CodesPromo.AddRange(
+                new CodePromo
+                {
+                    Code = "ZELLIGE15",
+                    Description = "Offre Privilège : -15% sur votre hébergement",
+                    PourcentageRemise = 15m,
+                    MontantRemiseFixe = 0m,
+                    DateDebut = today.AddDays(-7),
+                    DateFin = today.AddYears(1),
+                    NbMaxUtilisations = 500,
+                    EstActif = true
+                },
+                new CodePromo
+                {
+                    Code = "BIENVENUE200",
+                    Description = "Remise immédiate de 200 DH pour votre première réservation",
+                    PourcentageRemise = 0m,
+                    MontantRemiseFixe = 200m,
+                    DateDebut = today.AddDays(-7),
+                    DateFin = today.AddYears(1),
+                    NbMaxUtilisations = 500,
+                    EstActif = true
+                }
+            );
+            await context.SaveChangesAsync();
+        }
     }
 }

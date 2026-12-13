@@ -15,6 +15,21 @@ public class ChambreDisponibleDto
     public string? ImageUrl { get; set; }
 }
 
+public class PrestationSelectionDto
+{
+    public int PrestationId { get; set; }
+    public int Quantite { get; set; } = 1;
+}
+
+public class CodePromoValidationDto
+{
+    public bool EstValide { get; set; }
+    public string Message { get; set; } = string.Empty;
+    public int? CodePromoId { get; set; }
+    public string? Code { get; set; }
+    public decimal MontantRemise { get; set; }
+}
+
 public class ReservationRequestDto
 {
     public int ClientId { get; set; }
@@ -23,6 +38,8 @@ public class ReservationRequestDto
     public DateTime DateDepart { get; set; }
     public int NbPersonnes { get; set; }
     public string? CreeParUserId { get; set; }
+    public string? CodePromo { get; set; }
+    public List<PrestationSelectionDto> Prestations { get; set; } = new();
 }
 
 public class ReservationResultDto
@@ -42,4 +59,23 @@ public class ReservationResultDto
         Succes = false,
         MessageErreur = message
     };
+}
+
+public class SmtpSettingsDto
+{
+    public string Host { get; set; } = string.Empty;
+    public int Port { get; set; } = 587;
+    public string Expediteur { get; set; } = "contact@maison-zellige.com";
+    public string NomExpediteur { get; set; } = "Maison Zellige · Hôtel & Spa";
+    public string Username { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
+}
+
+public class EmailSendResult
+{
+    public bool Succes { get; set; }
+    public bool EstModeSimulation { get; set; }
+    public string Message { get; set; } = string.Empty;
+    public string? CheminArchiveEml { get; set; }
+    public string? ErreurDetail { get; set; }
 }

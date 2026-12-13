@@ -1,14 +1,14 @@
 @model Hotel.Web.Models.RegisterViewModel
 @{
-    ViewData["Title"] = "Inscription - Grand Hôtel";
+    ViewData["Title"] = "Inscription - Maison Zellige";
 }
 
 <div class="auth-container" style="max-width: 600px;">
     <div class="auth-card">
         <div class="auth-header">
-            <div class="brand-gold fs-2 mb-2"><i class="bi bi-person-plus-fill"></i></div>
+            <div class="brand-gold fs-2 mb-2"><i data-lucide="user-plus" class="lucide-lg"></i></div>
             <h2 class="font-serif">Créer votre Compte</h2>
-            <p class="text-light text-opacity-75 small mb-0">Rejoignez le programme Grand Hôtel et réservez en toute sérénité</p>
+            <p class="text-light text-opacity-75 small mb-0">Rejoignez Maison Zellige et réservez vos séjours en toute sérénité</p>
         </div>
 
         <div class="auth-body">
@@ -31,7 +31,7 @@
                 <div class="mb-3">
                     <label asp-for="Email" class="form-label"></label>
                     <div class="input-group">
-                        <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-envelope"></i></span>
+                        <span class="input-group-text bg-white border-end-0 text-muted"><i data-lucide="mail" class="lucide-icon"></i></span>
                         <input asp-for="Email" class="form-control border-start-0" placeholder="jean.dupont@exemple.com" />
                     </div>
                     <span asp-validation-for="Email" class="text-danger small"></span>
@@ -41,7 +41,7 @@
                     <div class="col-md-6">
                         <label asp-for="Telephone" class="form-label"></label>
                         <div class="input-group">
-                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-telephone"></i></span>
+                            <span class="input-group-text bg-white border-end-0 text-muted"><i data-lucide="phone" class="lucide-icon"></i></span>
                             <input asp-for="Telephone" class="form-control border-start-0" placeholder="06 12 34 56 78" />
                         </div>
                         <span asp-validation-for="Telephone" class="text-danger small"></span>
@@ -49,7 +49,7 @@
                     <div class="col-md-6">
                         <label asp-for="PieceIdentite" class="form-label"></label>
                         <div class="input-group">
-                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-card-text"></i></span>
+                            <span class="input-group-text bg-white border-end-0 text-muted"><i data-lucide="id-card" class="lucide-icon"></i></span>
                             <input asp-for="PieceIdentite" class="form-control border-start-0" placeholder="N° CIN / Passeport" />
                         </div>
                         <span asp-validation-for="PieceIdentite" class="text-danger small"></span>
@@ -70,13 +70,13 @@
                 </div>
 
                 <button type="submit" class="btn btn-gold w-100 py-2 fs-6">
-                    <i class="bi bi-check2-circle me-2"></i> Finaliser mon Inscription
+                    <i data-lucide="check-circle-2" class="lucide-icon me-2"></i> Finaliser mon Inscription
                 </button>
 
                 <div class="text-center mt-4 pt-3 border-top">
                     <span class="text-muted small">Vous possédez déjà un compte ?</span>
                     <a asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" class="fw-semibold text-decoration-none d-block mt-1" style="color: var(--accent-dark);">
-                        Se connecter à mon espace <i class="bi bi-arrow-right"></i>
+                        Se connecter à mon espace <i data-lucide="arrow-right" class="lucide-icon"></i>
                     </a>
                 </div>
             </form>

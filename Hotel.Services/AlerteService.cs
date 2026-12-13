@@ -57,7 +57,7 @@ public class AlerteService : IAlerteService
             var departsAujourdHui = await _context.Reservations
                 .Include(r => r.Client)
                 .Include(r => r.Chambre)
-                .Where(r => r.Statut == StatutReservation.Confirmee &&
+                .Where(r => (r.Statut == StatutReservation.Confirmee || r.Statut == StatutReservation.EnSejour) &&
                             r.DateDepart.Date == aujourdHui)
                 .ToListAsync();
 
@@ -85,7 +85,7 @@ public class AlerteService : IAlerteService
             var reservationsImpayees = await _context.Reservations
                 .Include(r => r.Client)
                 .Include(r => r.Paiements)
-                .Where(r => r.Statut == StatutReservation.Confirmee &&
+                .Where(r => (r.Statut == StatutReservation.Confirmee || r.Statut == StatutReservation.EnSejour) &&
                             r.DateArrivee.Date <= demain)
                 .ToListAsync();
 
@@ -105,7 +105,7 @@ public class AlerteService : IAlerteService
                         {
                             Type = TypeAlerte.PaiementIncomplet,
                             ReservationId = r.Id,
-                            Message = $"Paiement incomplet : Reste {reste:N2} € à percevoir pour la réservation #{r.Reference.ToString()[..8]} ({r.Client?.Nom}).",
+                            Message = $"Paiement incomplet : Reste {reste:N2} DH à percevoir pour la réservation #{r.Reference.ToString()[..8]} ({r.Client?.Nom}).",
                             DateCreation = DateTime.UtcNow,
                             EstLue = false
                         });

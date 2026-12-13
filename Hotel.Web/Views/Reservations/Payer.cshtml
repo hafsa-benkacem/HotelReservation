@@ -6,10 +6,10 @@
 <div class="container py-5">
     <div class="row justify-content-center">
         <div class="col-lg-10">
-            <!-- Header prestige -->
+            <!-- Header -->
             <div class="text-center mb-5" data-aos="fade-down">
                 <span class="badge badge-gold px-3 py-2 mb-2">
-                    <i class="bi bi-shield-lock-fill me-1"></i> PAIEMENT 100% SÉCURISÉ SSL 256-BIT
+                    <i data-lucide="shield-check" class="lucide-icon me-1"></i> PAIEMENT 100% SÉCURISÉ SSL 256-BIT
                 </span>
                 <h1 class="h2 font-serif fw-bold text-primary mb-1">Règlement de Votre Séjour</h1>
                 <p class="text-muted small">Finalisez la confirmation de votre réservation en réglant en ligne par carte bancaire.</p>
@@ -18,14 +18,14 @@
             <div class="row g-4 align-items-start">
                 <!-- COLONNE GAUCHE : CARTE VIRTUELLE INTERACTIVE & RÉCAPITULATIF -->
                 <div class="col-md-5" data-aos="fade-right">
-                    <!-- CARTE BANCAIRE VIRTUELLE PRESTIGE -->
+                    <!-- CARTE BANCAIRE VIRTUELLE -->
                     <div class="credit-card-preview mb-4">
                         <div class="d-flex justify-content-between align-items-center mb-3">
-                            <span class="font-serif fw-bold fs-6 text-warning">✦ GRAND HÔTEL PRESTIGE</span>
-                            <span class="fs-4"><i class="bi bi-credit-card-2-front"></i></span>
+                            <span class="font-serif fw-bold fs-6 text-gold">MAISON ZELLIGE · HÔTEL &amp; SPA</span>
+                            <span class="fs-4 text-gold"><i data-lucide="credit-card" class="lucide-lg"></i></span>
                         </div>
 
-                        <!-- Puce dorée -->
+                        <!-- Puce laiton -->
                         <div class="credit-card-chip"></div>
 
                         <!-- Numéro de carte animé -->
@@ -50,7 +50,7 @@
                     <!-- RÉCAPITULATIF DU SÉJOUR -->
                     <div class="card p-4 border rounded-4 shadow-sm bg-white">
                         <h6 class="fw-bold text-primary font-serif mb-3">
-                            <i class="bi bi-receipt text-warning me-1"></i> Récapitulatif du Séjour
+                            <i data-lucide="receipt" class="lucide-icon text-accent me-1"></i> Récapitulatif du Séjour
                         </h6>
                         <div class="d-flex justify-content-between small text-muted mb-2">
                             <span>Référence :</span>
@@ -73,15 +73,15 @@
 
                         <div class="d-flex justify-content-between small text-muted mb-1 mt-2">
                             <span>Montant total :</span>
-                            <span class="fw-semibold text-dark">@Model.MontantTotal.ToString("N2") €</span>
+                            <span class="fw-semibold text-dark">@Model.MontantTotal.ToString("N2") DH</span>
                         </div>
                         <div class="d-flex justify-content-between small text-muted mb-2">
                             <span>Déjà réglé :</span>
-                            <span class="text-success fw-semibold">@Model.DejaPaye.ToString("N2") €</span>
+                            <span class="text-success fw-semibold">@Model.DejaPaye.ToString("N2") DH</span>
                         </div>
                         <div class="d-flex justify-content-between align-items-center pt-2 border-top">
                             <span class="fw-bold text-primary">Solde restant (RG5) :</span>
-                            <span class="fs-4 fw-bold text-primary font-serif">@Model.ResteAPayer.ToString("N2") €</span>
+                            <span class="fs-4 fw-bold text-primary font-serif">@Model.ResteAPayer.ToString("N2") DH</span>
                         </div>
                     </div>
                 </div>
@@ -105,17 +105,20 @@
                             <input type="hidden" asp-for="DatesSejour" />
 
                             <!-- Montant à payer -->
-                            <div class="mb-4 p-3 rounded-3" style="background-color: rgba(201, 162, 77, 0.1); border: 1px dashed var(--accent);">
-                                <label asp-for="Montant" class="form-label text-dark small fw-bold mb-1">
-                                    MONTANT À RÉGLER AUJOURD'HUI (€)
+                            <div class="mb-4 p-3 rounded-3" style="background-color: rgba(212, 175, 106, 0.12); border: 1px dashed var(--accent);">
+                                <label asp-for="Montant" class="form-label">
+                                    Montant à régler aujourd'hui (DH)
                                 </label>
                                 <div class="input-group">
-                                    <input asp-for="Montant" type="number" step="0.01" max="@Model.ResteAPayer" class="form-control form-control-lg fw-bold text-primary font-serif" required />
-                                    <span class="input-group-text bg-white fw-bold">€</span>
+                                    <input id="Montant" name="Montant" type="number" step="0.01" min="1"
+                                           max="@Model.ResteAPayer.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                                           value="@Model.Montant.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                                           class="form-control form-control-lg fw-bold text-primary font-serif" required />
+                                    <span class="input-group-text bg-white fw-bold">DH</span>
                                 </div>
                                 <span asp-validation-for="Montant" class="text-danger small"></span>
                                 <div class="form-text small text-muted">
-                                    Vous pouvez régler l'intégralité du solde (@Model.ResteAPayer.ToString("N2") €) ou un acompte partiel.
+                                    Vous pouvez régler l'intégralité du solde (@Model.ResteAPayer.ToString("N2") DH) ou un acompte partiel.
                                 </div>
                             </div>
 
@@ -123,7 +126,7 @@
                             <div class="mb-3">
                                 <label asp-for="NomTitulaire" class="form-label small fw-bold">TITULAIRE DE LA CARTE</label>
                                 <div class="input-group">
-                                    <span class="input-group-text bg-white text-muted"><i class="bi bi-person"></i></span>
+                                    <span class="input-group-text bg-white text-muted"><i data-lucide="user" class="lucide-icon"></i></span>
                                     <input asp-for="NomTitulaire" id="inputCardName" class="form-control" placeholder="ex. SOPHIE MARTIN" required />
                                 </div>
                                 <span asp-validation-for="NomTitulaire" class="text-danger small"></span>
@@ -133,7 +136,7 @@
                             <div class="mb-3">
                                 <label asp-for="NumeroCarte" class="form-label small fw-bold">NUMÉRO DE CARTE BANCAIRE</label>
                                 <div class="input-group">
-                                    <span class="input-group-text bg-white text-muted"><i class="bi bi-credit-card"></i></span>
+                                    <span class="input-group-text bg-white text-muted"><i data-lucide="credit-card" class="lucide-icon"></i></span>
                                     <input asp-for="NumeroCarte" id="inputCardNumber" class="form-control font-monospace" placeholder="4532 •••• •••• 8899" maxlength="19" required />
                                 </div>
                                 <span asp-validation-for="NumeroCarte" class="text-danger small"></span>
@@ -144,7 +147,7 @@
                                 <div class="col-6">
                                     <label asp-for="DateExpiration" class="form-label small fw-bold">EXPIRATION (MM/AA)</label>
                                     <div class="input-group">
-                                        <span class="input-group-text bg-white text-muted"><i class="bi bi-calendar-event"></i></span>
+                                        <span class="input-group-text bg-white text-muted"><i data-lucide="calendar" class="lucide-icon"></i></span>
                                         <input asp-for="DateExpiration" id="inputCardExpiry" class="form-control font-monospace" placeholder="12/28" maxlength="5" required />
                                     </div>
                                     <span asp-validation-for="DateExpiration" class="text-danger small"></span>
@@ -154,7 +157,7 @@
                                 <div class="col-6">
                                     <label asp-for="Cvv" class="form-label small fw-bold">CRYPTOGRAMME (CVV)</label>
                                     <div class="input-group">
-                                        <span class="input-group-text bg-white text-muted"><i class="bi bi-lock"></i></span>
+                                        <span class="input-group-text bg-white text-muted"><i data-lucide="lock" class="lucide-icon"></i></span>
                                         <input asp-for="Cvv" class="form-control font-monospace" placeholder="123" maxlength="4" required />
                                     </div>
                                     <span asp-validation-for="Cvv" class="text-danger small"></span>
@@ -163,12 +166,12 @@
 
                             <!-- Bouton de validation -->
                             <button type="submit" class="btn btn-gold w-100 py-3 fs-6 fw-bold shadow">
-                                <i class="bi bi-shield-check me-2"></i> Valider le Paiement &amp; Confirmer le Séjour
+                                <i data-lucide="shield-check" class="lucide-icon me-2"></i> Valider le Paiement &amp; Confirmer le Séjour
                             </button>
 
                             <div class="text-center mt-3">
                                 <a asp-action="Details" asp-route-reference="@Model.Reference" class="text-muted small text-decoration-none">
-                                    <i class="bi bi-arrow-left me-1"></i> Retourner aux détails de la réservation
+                                    <i data-lucide="arrow-left" class="lucide-icon me-1"></i> Retourner aux détails de la réservation
                                 </a>
                             </div>
                         </form>
@@ -182,7 +185,6 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
-        // Synchronisation en direct de la carte virtuelle interactive
         const numInput = document.getElementById('inputCardNumber');
         const nameInput = document.getElementById('inputCardName');
         const expInput = document.getElementById('inputCardExpiry');

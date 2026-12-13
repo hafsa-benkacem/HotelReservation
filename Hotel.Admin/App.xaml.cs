@@ -3,11 +3,11 @@ using System.Windows;
 using Hotel.Admin.Services;
 using Hotel.Admin.ViewModels;
 using Hotel.Admin.Views;
-using Hotel.Core;
 using Hotel.Core.Interfaces;
 using Hotel.Data;
 using Hotel.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 
@@ -24,13 +24,19 @@ public partial class App : Application
             .MinimumLevel.Information()
             .WriteTo.Console()
             .WriteTo.File(
-                path: Path.Combine("logs", "hotel-admin-.log"),
+                path: Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logs", "hotel-admin-.log"),
                 rollingInterval: RollingInterval.Day,
                 retainedFileCountLimit: 30,
                 outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {Message:lj}{NewLine}{Exception}")
             .CreateLogger();
 
-        Log.Information("Démarrage du Back-office Grand Hôtel Prestige WPF.");
+        Log.Information("Démarrage du Back-office Maison Zellige · Hôtel & Spa WPF.");
+
+        DispatcherUnhandledException += (s, e) =>
+        {
+            Log.Error(e.Exception, "Exception non gérée sur le thread UI.");
+            e.Handled = true;
+        };
 
         var services = new ServiceCollection();
         ConfigureServices(services);
@@ -39,9 +45,49 @@ public partial class App : Application
 
     private void ConfigureServices(IServiceCollection services)
     {
+        // Configuration (lit appsettings.json s'il est présent dans le dossier ou dans Hotel.Web)
+        var configDict = new Dictionary<string, string?>();
+        var candidatePaths = new[]
+        {
+            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "appsettings.json"),
+            Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "..", "Hotel.Web", "appsettings.json"))
+        };
+
+        foreach (var path in candidatePaths)
+        {
+            if (!File.Exists(path)) continue;
+            try
+            {
+                using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
+                if (doc.RootElement.TryGetProperty("ConnectionStrings", out var cs) &&
+                    cs.TryGetProperty("DefaultConnection", out var defConn) &&
+                    defConn.ValueKind == System.Text.Json.JsonValueKind.String)
+                {
+                    configDict["ConnectionStrings:DefaultConnection"] = defConn.GetString();
+                }
+
+                if (doc.RootElement.TryGetProperty("Smtp", out var smtp))
+                {
+                    foreach (var prop in smtp.EnumerateObject())
+                    {
+                        configDict[$"Smtp:{prop.Name}"] = prop.Value.ToString();
+                    }
+                }
+            }
+            catch { }
+        }
+
+        IConfiguration configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(configDict)
+            .Build();
+        services.AddSingleton(configuration);
+
+        var connectionString = configuration.GetConnectionString("DefaultConnection")
+            ?? "Server=.\\SQLEXPRESS;Database=HotelDb;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True";
+
         // 1. Accès à la base de données SQL Server partagée
         services.AddDbContext<HotelDbContext>(options =>
-            options.UseSqlServer("Server=.\\SQLEXPRESS;Database=HotelDb;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True"));
+            options.UseSqlServer(connectionString));
 
         // 2. Services Métier et Authentification Staff
         services.AddScoped<IStaffAuthService, StaffAuthService>();
@@ -51,7 +97,7 @@ public partial class App : Application
         services.AddScoped<IEmailService, EmailService>();
         services.AddScoped<IExcelExportService, ExcelExportService>();
         services.AddScoped<IAlerteService, AlerteService>();
-        services.AddSingleton<Microsoft.Extensions.Configuration.IConfiguration>(new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build());
+        services.AddScoped<IAuditService, AuditService>();
         services.AddLogging(loggingBuilder => loggingBuilder.AddSerilog(dispose: true));
 
         // 3. ViewModels

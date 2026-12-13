@@ -68,4 +68,16 @@ public class ChambreService : IChambreService
         _logger.LogInformation("Statut de la chambre {Numero} changé en {Statut}", chambre.Numero, nouveauStatut);
         return true;
     }
+
+    public async Task<bool> ChangerPropreteAsync(int chambreId, StatutProprete nouvelleProprete)
+    {
+        var chambre = await _context.Chambres.FindAsync(chambreId);
+        if (chambre == null) return false;
+
+        chambre.Proprete = nouvelleProprete;
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation("Propreté de la chambre {Numero} passée à {Proprete}", chambre.Numero, nouvelleProprete);
+        return true;
+    }
 }

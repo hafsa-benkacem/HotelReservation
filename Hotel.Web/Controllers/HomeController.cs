@@ -22,6 +22,19 @@ public class HomeController : Controller
             .Include(t => t.Images)
             .ToListAsync();
 
+        var avisClients = await _context.AvisClients
+            .AsNoTracking()
+            .Include(a => a.Client)
+            .Include(a => a.Reservation)
+                .ThenInclude(r => r!.Chambre)
+                    .ThenInclude(c => c!.TypeChambre)
+            .Where(a => a.EstApprouve)
+            .OrderByDescending(a => a.DateCreation)
+            .Take(3)
+            .ToListAsync();
+
+        ViewBag.AvisClients = avisClients;
+
         return View(types);
     }
 

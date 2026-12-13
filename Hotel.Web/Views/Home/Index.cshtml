@@ -1,43 +1,43 @@
 @model IEnumerable<Hotel.Core.TypeChambre>
 @{
-    ViewData["Title"] = "Grand Hôtel Prestige - Réservation de Séjours d'Exception";
+    ViewData["Title"] = "Maison Zellige · Hôtel & Spa — Séjours d'Exception";
 }
 
-<!-- HERO BANNER PRESTIGE IMMERSIF -->
+<!-- HERO BANNER MAISON ZELLIGE IMMERSIF -->
 <div class="hero-prestige text-center">
     <div class="container position-relative">
         <div class="hero-pill" data-aos="fade-down">
-            <i class="bi bi-gem brand-gold me-1"></i> Palace 5 Étoiles · Relais d'Exception
+            <i data-lucide="sparkles" class="lucide-icon brand-gold"></i> Maison Zellige · Palace 5 Étoiles &amp; Spa
         </div>
         <h1 class="display-3 font-serif fw-bold" data-aos="fade-up" data-aos-delay="100">
-            L'Art de Vivre & Le Raffinement
+            L'Art de Vivre &amp; Le Raffinement
             <span class="gold-title">Au Cœur de Votre Séjour</span>
         </h1>
         <p class="lead col-lg-8 mx-auto text-light text-opacity-90 mt-3 mb-4" data-aos="fade-up" data-aos-delay="200">
-            Plongez dans un univers d'exception où luxe intemporel et sérénité absolue se rencontrent. Découvrez nos suites avec vue panoramique et réservez votre escapade en direct.
+            Plongez dans l'univers feutré de Maison Zellige, où architecture d'exception, sérénité absolue et hospitalité sur-mesure se rencontrent.
         </p>
 
         <!-- MOTEUR DE RECHERCHE RAPIDE EN VERRE DÉPOLI -->
         <div class="card p-3 p-md-4 mt-4 shadow-lg border-0 text-start" data-aos="zoom-in" data-aos-delay="300"
-             style="background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(16px); border-radius: 20px; max-width: 980px; margin: 0 auto; box-shadow: 0 25px 60px rgba(0,0,0,0.35);">
+             style="background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(16px); border-radius: 20px; max-width: 980px; margin: 0 auto; box-shadow: 0 25px 60px rgba(10, 29, 23, 0.35);">
             <form asp-controller="Reservations" asp-action="Rechercher" method="get" class="row g-3 align-items-end">
                 <div class="col-md-3">
-                    <label class="form-label text-dark small fw-bold mb-1">
-                        <i class="bi bi-calendar-event text-warning me-1"></i> DATE D'ARRIVÉE
+                    <label for="homeArrivee" class="form-label">
+                        <i data-lucide="calendar" class="lucide-icon text-accent"></i> Date d'arrivée
                     </label>
-                    <input name="arrivee" type="date" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                    <input id="homeArrivee" name="arrivee" type="date" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label text-dark small fw-bold mb-1">
-                        <i class="bi bi-calendar-check text-warning me-1"></i> DATE DE DÉPART
+                    <label for="homeDepart" class="form-label">
+                        <i data-lucide="calendar-check" class="lucide-icon text-accent"></i> Date de départ
                     </label>
-                    <input name="depart" type="date" class="form-control" value="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" required />
+                    <input id="homeDepart" name="depart" type="date" class="form-control" value="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" required />
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label text-dark small fw-bold mb-1">
-                        <i class="bi bi-people text-warning me-1"></i> VOYAGEURS
+                    <label for="homeNbPersonnes" class="form-label">
+                        <i data-lucide="users" class="lucide-icon text-accent"></i> Voyageurs
                     </label>
-                    <select name="nbPersonnes" class="form-select">
+                    <select id="homeNbPersonnes" name="nbPersonnes" class="form-select">
                         <option value="1">1 Personne</option>
                         <option value="2" selected>2 Personnes</option>
                         <option value="3">3 Personnes</option>
@@ -45,39 +45,39 @@
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <button type="submit" class="btn btn-gold w-100 py-2 fs-6 shadow-sm">
-                        <i class="bi bi-search me-1"></i> Vérifier les Disponibilités
+                    <button type="submit" class="btn btn-gold w-100 py-2 fs-6 shadow-sm" style="min-height: 46px;">
+                        <i data-lucide="search" class="lucide-icon"></i> Disponibilités
                     </button>
                 </div>
             </form>
         </div>
 
-        <!-- 4 ATOUTS PRESTIGE FLOTTANTS -->
+        <!-- 4 ATOUTS FLOTTANTS -->
         <div class="row justify-content-center mt-5 pt-2 g-3">
             <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="350">
                 <div class="p-3 border border-light border-opacity-25 rounded-4 bg-dark bg-opacity-40 backdrop-blur text-center">
-                    <i class="bi bi-water text-warning fs-3 mb-1 d-block"></i>
+                    <i data-lucide="waves" class="lucide-lg brand-gold mb-2 d-inline-block"></i>
                     <div class="small fw-bold text-white">Piscine Infinity Pool</div>
-                    <div class="text-white-50 small" style="font-size: 0.75rem;">Vue mer panoramique</div>
+                    <div class="text-white-50 small" style="font-size: 0.75rem;">Vue panoramique</div>
                 </div>
             </div>
             <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="400">
                 <div class="p-3 border border-light border-opacity-25 rounded-4 bg-dark bg-opacity-40 backdrop-blur text-center">
-                    <i class="bi bi-cup-hot text-warning fs-3 mb-1 d-block"></i>
+                    <i data-lucide="utensils" class="lucide-lg brand-gold mb-2 d-inline-block"></i>
                     <div class="small fw-bold text-white">Table Gastronomique</div>
-                    <div class="text-white-50 small" style="font-size: 0.75rem;">Restaurant 3 Étoiles</div>
+                    <div class="text-white-50 small" style="font-size: 0.75rem;">Cuisine d'auteur</div>
                 </div>
             </div>
             <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="450">
                 <div class="p-3 border border-light border-opacity-25 rounded-4 bg-dark bg-opacity-40 backdrop-blur text-center">
-                    <i class="bi bi-flower1 text-warning fs-3 mb-1 d-block"></i>
-                    <div class="small fw-bold text-white">Spa &amp; Soins Cinq Mondes</div>
-                    <div class="text-white-50 small" style="font-size: 0.75rem;">Hammam &amp; Massages</div>
+                    <i data-lucide="flower-2" class="lucide-lg brand-gold mb-2 d-inline-block"></i>
+                    <div class="small fw-bold text-white">Spa &amp; Hammam Royal</div>
+                    <div class="text-white-50 small" style="font-size: 0.75rem;">Soins &amp; rituels</div>
                 </div>
             </div>
             <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="500">
                 <div class="p-3 border border-light border-opacity-25 rounded-4 bg-dark bg-opacity-40 backdrop-blur text-center">
-                    <i class="bi bi-shield-check text-warning fs-3 mb-1 d-block"></i>
+                    <i data-lucide="concierge-bell" class="lucide-lg brand-gold mb-2 d-inline-block"></i>
                     <div class="small fw-bold text-white">Conciergerie Clefs d'Or</div>
                     <div class="text-white-50 small" style="font-size: 0.75rem;">Disponible 24h/24 &amp; 7j/7</div>
                 </div>
@@ -89,11 +89,11 @@
 <!-- SECTION 1 : COLLECTION DE CHAMBRES & SUITES AVEC PHOTOS HAUTE RÉSOLUTION -->
 <div id="chambres" class="container py-4 mb-5">
     <div class="text-center mb-5" data-aos="fade-up">
-        <span class="badge badge-gold px-3 py-2 mb-2">HÉBERGEMENTS DE PRESTIGE</span>
+        <span class="badge badge-gold px-3 py-2 mb-2">HÉBERGEMENTS D'EXCEPTION</span>
         <h2 class="display-5 font-serif fw-bold mt-1">Nos Chambres &amp; Suites</h2>
-        <div class="mx-auto" style="width: 70px; height: 3px; background: linear-gradient(90deg, #1B2A41, #C9A24D); margin-top: 10px; margin-bottom: 15px; border-radius: 2px;"></div>
+        <div class="mx-auto" style="width: 70px; height: 3px; background: linear-gradient(90deg, #0F2922, #D4AF6A); margin-top: 10px; margin-bottom: 15px; border-radius: 2px;"></div>
         <p class="text-muted col-md-7 mx-auto">
-            Chaque suite a été pensée comme un havre de paix associant boiseries nobles, marbre italien et technologies de pointe pour une expérience inoubliable.
+            Chaque suite de Maison Zellige associe zellige artisanal, boiseries nobles et technologies de pointe pour une sérénité inoubliable.
         </p>
     </div>
 
@@ -104,9 +104,9 @@
             @foreach (var type in Model)
             {
                 var tarif = type.Tarifs.FirstOrDefault();
-                var image = type.Images.FirstOrDefault(i => i.EstPrincipale)?.Chemin 
-                         ?? type.Images.FirstOrDefault()?.Chemin 
-                         ?? (type.Id == 1 
+                var image = type.Images.FirstOrDefault(i => i.EstPrincipale)?.Chemin
+                         ?? type.Images.FirstOrDefault()?.Chemin
+                         ?? (type.Id == 1
                              ? "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=80"
                              : type.Id == 2
                              ? "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=80"
@@ -114,16 +114,15 @@
 
                 <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="@delay">
                     <div class="luxury-card h-100">
-                        <!-- Image avec effet Zoom au hover et badges -->
                         <div class="room-card-img-container">
                             <img src="@image" alt="@type.Libelle" class="room-card-img" loading="lazy" />
                             <div class="room-card-badge-top">
                                 <span class="badge badge-status-disponible shadow-sm">
-                                    <i class="bi bi-stars me-1"></i> Disponible
+                                    <i data-lucide="sparkles" class="lucide-icon me-1"></i> Disponible
                                 </span>
                             </div>
                             <div class="room-card-price-tag">
-                                @(tarif != null ? $"{tarif.PrixNuit:N0} €" : "Sur devis")
+                                @(tarif != null ? $"{tarif.PrixNuit:N0} DH" : "Sur devis")
                                 <span>/ nuit</span>
                             </div>
                         </div>
@@ -134,7 +133,7 @@
                             <div class="d-flex justify-content-between align-items-baseline mb-2">
                                 <h3 class="h5 fw-bold font-serif mb-0 text-primary">@type.Libelle</h3>
                                 <span class="badge bg-light text-dark border">
-                                    <i class="bi bi-people-fill text-muted me-1"></i> @type.Capacite pers.
+                                    <i data-lucide="users" class="lucide-icon text-muted me-1"></i> @type.Capacite pers.
                                 </span>
                             </div>
 
@@ -142,16 +141,15 @@
                                 @type.Description
                             </p>
 
-                            <!-- Équipements phares -->
                             <div class="d-flex flex-wrap gap-2 my-3">
                                 <span class="badge bg-light text-muted border small">
-                                    <i class="bi bi-wifi text-success me-1"></i> Wi-Fi 6
+                                    <i data-lucide="wifi" class="lucide-icon text-success me-1"></i> Wi-Fi 6
                                 </span>
                                 <span class="badge bg-light text-muted border small">
-                                    <i class="bi bi-tv me-1"></i> Smart TV 4K
+                                    <i data-lucide="tv" class="lucide-icon me-1"></i> Smart TV 4K
                                 </span>
                                 <span class="badge bg-light text-muted border small">
-                                    <i class="bi bi-cup-hot me-1"></i> Nespresso
+                                    <i data-lucide="coffee" class="lucide-icon me-1"></i> Nespresso
                                 </span>
                             </div>
 
@@ -159,12 +157,12 @@
                                 <div>
                                     <span class="text-muted small">Tarif garanti</span>
                                     <div class="room-price" style="font-size: 1.4rem;">
-                                        @(tarif != null ? $"{tarif.PrixNuit:N0} €" : "Sur devis")
+                                        @(tarif != null ? $"{tarif.PrixNuit:N0} DH" : "Sur devis")
                                         <span>/ nuit</span>
                                     </div>
                                 </div>
-                                <a asp-controller="Reservations" asp-action="Rechercher" asp-route-typeChambreId="@type.Id" class="btn btn-gold px-3">
-                                    Réserver <i class="bi bi-arrow-right ms-1"></i>
+                                <a asp-controller="Reservations" asp-action="Rechercher" asp-route-typeChambreId="@type.Id" class="btn btn-gold px-3 js-reserver-chambre">
+                                    Réserver <i data-lucide="arrow-right" class="lucide-icon ms-1"></i>
                                 </a>
                             </div>
                         </div>
@@ -176,20 +174,19 @@
     </div>
 </div>
 
-<!-- SECTION 2 : GALERIE VIVANTE · L'EXPÉRIENCE DU GRAND HÔTEL -->
-<div class="py-5" style="background-color: #F1EDE4;">
+<!-- SECTION 2 : GALERIE VIVANTE · L'EXPÉRIENCE MAISON ZELLIGE -->
+<div class="py-5" style="background-color: #EEEAE0;">
     <div class="container py-3">
         <div class="text-center mb-5" data-aos="fade-up">
             <span class="badge badge-gold px-3 py-2 mb-2">IMMERSION 5 ÉTOILES</span>
-            <h2 class="display-5 font-serif fw-bold mt-1">L'Expérience Grand Hôtel</h2>
-            <div class="mx-auto" style="width: 70px; height: 3px; background: linear-gradient(90deg, #1B2A41, #C9A24D); margin-top: 10px; margin-bottom: 15px;"></div>
+            <h2 class="display-5 font-serif fw-bold mt-1">L'Expérience Maison Zellige</h2>
+            <div class="mx-auto" style="width: 70px; height: 3px; background: linear-gradient(90deg, #0F2922, #D4AF6A); margin-top: 10px; margin-bottom: 15px;"></div>
             <p class="text-muted col-md-7 mx-auto">
                 Bien plus qu'un séjour, vivez une parenthèse enchantée orchestrée par nos équipes attentionnées.
             </p>
         </div>
 
         <div class="row g-4">
-            <!-- 1. Spa & Bien-être -->
             <div class="col-md-6 col-lg-3" data-aos="zoom-in" data-aos-delay="100">
                 <div class="hotel-experience-card">
                     <img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=800&q=80" alt="Spa et Bien-être" />
@@ -201,38 +198,35 @@
                 </div>
             </div>
 
-            <!-- 2. Restaurant Étoilé -->
             <div class="col-md-6 col-lg-3" data-aos="zoom-in" data-aos-delay="200">
                 <div class="hotel-experience-card">
                     <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80" alt="Restaurant Gastronomique" />
                     <div class="experience-overlay">
                         <span class="badge badge-gold align-self-start mb-2">Gastronomie</span>
-                        <h4 class="h5 fw-bold mb-1">Table Étoilée</h4>
+                        <h4 class="h5 fw-bold mb-1">Table d'Or</h4>
                         <p class="small text-light text-opacity-75 mb-0">Saveurs méditerranéennes &amp; grands crus</p>
                     </div>
                 </div>
             </div>
 
-            <!-- 3. Piscine à débordement -->
             <div class="col-md-6 col-lg-3" data-aos="zoom-in" data-aos-delay="300">
                 <div class="hotel-experience-card">
                     <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=800&q=80" alt="Piscine Infinity" />
                     <div class="experience-overlay">
                         <span class="badge badge-gold align-self-start mb-2">Détente</span>
                         <h4 class="h5 fw-bold mb-1">Infinity Pool</h4>
-                        <p class="small text-light text-opacity-75 mb-0">Bassin chauffé et transats balinais</p>
+                        <p class="small text-light text-opacity-75 mb-0">Bassin chauffé et jardins d'oliviers</p>
                     </div>
                 </div>
             </div>
 
-            <!-- 4. Bar Lounge -->
             <div class="col-md-6 col-lg-3" data-aos="zoom-in" data-aos-delay="400">
                 <div class="hotel-experience-card">
                     <img src="https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=800&q=80" alt="Lounge Bar" />
                     <div class="experience-overlay">
                         <span class="badge badge-gold align-self-start mb-2">Mixologie</span>
-                        <h4 class="h5 fw-bold mb-1">Le Lounge Bar</h4>
-                        <p class="small text-light text-opacity-75 mb-0">Cocktails signature &amp; ambiance piano bar</p>
+                        <h4 class="h5 fw-bold mb-1">Le Patio Lounge</h4>
+                        <p class="small text-light text-opacity-75 mb-0">Créations signature &amp; ambiance acoustique</p>
                     </div>
                 </div>
             </div>
@@ -240,7 +234,7 @@
     </div>
 </div>
 
-<!-- SECTION 3 : CHIFFRES CLÉS & STATISTIQUES ANIMÉES -->
+<!-- SECTION 3 : CHIFFRES CLÉS -->
 <div class="container py-5 my-2">
     <div class="row g-4">
         <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="100">
@@ -274,22 +268,61 @@
     </div>
 </div>
 
-<!-- SECTION 4 : TÉMOIGNAGES CLIENTS PRESTIGE -->
+<!-- SECTION 4 : TÉMOIGNAGES CLIENTS -->
 <div class="container py-4 mb-5">
     <div class="text-center mb-5" data-aos="fade-up">
-        <span class="badge badge-gold px-3 py-2 mb-2">AVIS DE NOS HÔTES</span>
+        <span class="badge badge-gold px-3 py-2 mb-2">AVIS VÉRIFIÉS DE NOS HÔTES</span>
         <h2 class="display-5 font-serif fw-bold mt-1">Ils Ont Choisi L'Excellence</h2>
-        <div class="mx-auto" style="width: 70px; height: 3px; background: linear-gradient(90deg, #1B2A41, #C9A24D); margin-top: 10px; margin-bottom: 15px;"></div>
+        <div class="mx-auto" style="width: 70px; height: 3px; background: linear-gradient(90deg, #0F2922, #D4AF6A); margin-top: 10px; margin-bottom: 15px;"></div>
     </div>
 
     <div class="row g-4">
+        @{
+            var avisList = ViewBag.AvisClients as IEnumerable<Hotel.Core.AvisClient>;
+        }
+        @if (avisList != null && avisList.Any())
+        {
+            int aDelay = 100;
+            foreach (var avis in avisList)
+            {
+                var prenom = avis.Client?.Prenom ?? "Voyageur";
+                var nom = avis.Client?.Nom ?? "";
+                var initiales = $"{(prenom.Length > 0 ? prenom[0] : 'M')}{(nom.Length > 0 ? nom[0] : 'Z')}".ToUpperInvariant();
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="@aDelay">
+                    <div class="testimonial-card">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="text-accent d-flex gap-1">
+                                @for (int s = 0; s < avis.Note; s++)
+                                {
+                                    <i data-lucide="star" class="lucide-icon"></i>
+                                }
+                            </div>
+                            <span class="badge badge-status-disponible small">Séjour vérifié</span>
+                        </div>
+                        <p class="text-muted fst-italic">« @avis.Commentaire »</p>
+                        <div class="d-flex align-items-center mt-4 pt-3 border-top">
+                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3 fw-bold" style="width: 44px; height: 44px;">
+                                @initiales
+                            </div>
+                            <div>
+                                <div class="fw-bold text-primary">@prenom @nom</div>
+                                <div class="text-muted small">Séjour en @(avis.Reservation?.Chambre?.TypeChambre?.Libelle ?? "Suite")</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                aDelay += 100;
+            }
+        }
+        else
+        {
         <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
             <div class="testimonial-card">
-                <div class="text-warning mb-3 fs-5">
-                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                <div class="text-accent mb-3 d-flex gap-1">
+                    <i data-lucide="star" class="lucide-icon"></i><i data-lucide="star" class="lucide-icon"></i><i data-lucide="star" class="lucide-icon"></i><i data-lucide="star" class="lucide-icon"></i><i data-lucide="star" class="lucide-icon"></i>
                 </div>
                 <p class="text-muted fst-italic">
-                    « Un séjour tout simplement magique ! La Suite Présidentielle offre une vue à couper le souffle. Le personnel est aux petits soins du matin au soir. »
+                    « Un séjour tout simplement magique à Maison Zellige ! La Suite Présidentielle offre un calme et une élégance rares. Le personnel est aux petits soins du matin au soir. »
                 </p>
                 <div class="d-flex align-items-center mt-4 pt-3 border-top">
                     <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3 fw-bold" style="width: 44px; height: 44px;">
@@ -305,14 +338,14 @@
 
         <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
             <div class="testimonial-card">
-                <div class="text-warning mb-3 fs-5">
-                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                <div class="text-accent mb-3 d-flex gap-1">
+                    <i data-lucide="star" class="lucide-icon"></i><i data-lucide="star" class="lucide-icon"></i><i data-lucide="star" class="lucide-icon"></i><i data-lucide="star" class="lucide-icon"></i><i data-lucide="star" class="lucide-icon"></i>
                 </div>
                 <p class="text-muted fst-italic">
                     « Le système de réservation en ligne est d'une fluidité remarquable. Le bon PDF avec QR code reçu par e-mail en 2 secondes a rendu le check-in instantané. »
                 </p>
                 <div class="d-flex align-items-center mt-4 pt-3 border-top">
-                    <div class="rounded-circle bg-warning text-dark d-flex align-items-center justify-content-center me-3 fw-bold" style="width: 44px; height: 44px;">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center me-3 fw-bold text-white" style="width: 44px; height: 44px; background-color: var(--accent-dark);">
                         CB
                     </div>
                     <div>
@@ -325,14 +358,14 @@
 
         <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
             <div class="testimonial-card">
-                <div class="text-warning mb-3 fs-5">
-                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                <div class="text-accent mb-3 d-flex gap-1">
+                    <i data-lucide="star" class="lucide-icon"></i><i data-lucide="star" class="lucide-icon"></i><i data-lucide="star" class="lucide-icon"></i><i data-lucide="star" class="lucide-icon"></i><i data-lucide="star" class="lucide-icon"></i>
                 </div>
                 <p class="text-muted fst-italic">
-                    « Le spa et la table gastronomique sont au niveau des plus grands palaces parisiens. Nous reviendrons sans hésiter l'été prochain ! »
+                    « Le spa et la table gastronomique sont au niveau des plus grands palaces. Nous reviendrons sans hésiter l'été prochain ! »
                 </p>
                 <div class="d-flex align-items-center mt-4 pt-3 border-top">
-                    <div class="rounded-circle bg-dark text-white d-flex align-items-center justify-content-center me-3 fw-bold" style="width: 44px; height: 44px;">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center me-3 fw-bold text-white" style="width: 44px; height: 44px; background-color: var(--primary-light);">
                         MV
                     </div>
                     <div>
@@ -342,19 +375,62 @@
                 </div>
             </div>
         </div>
+        }
     </div>
 </div>
 
-<!-- SECTION 5 : BANDEAU D'APPEL À L'ACTION PRESTIGE -->
+<!-- SECTION 5 : BANDEAU D'APPEL À L'ACTION -->
 <div class="container mb-5" data-aos="zoom-in">
-    <div class="p-5 rounded-4 text-center text-white" style="background: linear-gradient(135deg, #1B2A41 0%, #253954 100%); border: 2px solid #C9A24D; box-shadow: 0 20px 50px rgba(27,42,65,0.3);">
-        <span class="badge badge-gold px-3 py-2 mb-3">VOTRE ESCAPADE COMMENCE ICI</span>
+    <div class="p-5 rounded-4 text-center text-white" style="background: linear-gradient(135deg, #0A1D17 0%, #183D33 100%); border: 2px solid #D4AF6A; box-shadow: 0 20px 50px rgba(10, 29, 23, 0.3);">
+        <span class="badge badge-gold px-3 py-2 mb-3" style="color: #F4E4BE;">VOTRE ESCAPADE COMMENCE ICI</span>
         <h2 class="display-6 font-serif fw-bold text-white mb-3">Prêt pour une Expérience Inoubliable ?</h2>
         <p class="col-md-8 mx-auto text-light text-opacity-80 mb-4">
-            Profitez du meilleur tarif garanti en réservant directement sur notre site officiel. Confirmation instantanée et bon avec QR Code envoyé par e-mail.
+            Profitez du meilleur tarif garanti en réservant directement sur le site officiel de Maison Zellige. Confirmation instantanée et bon avec QR Code envoyé par e-mail.
         </p>
         <a asp-controller="Reservations" asp-action="Rechercher" class="btn btn-gold btn-lg px-5 py-3 shadow">
-            <i class="bi bi-calendar-heart me-2"></i> Réserver Mon Séjour dès Maintenant
+            <i data-lucide="calendar-heart" class="lucide-icon me-2"></i> Réserver Mon Séjour dès Maintenant
         </a>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const arriveeInput = document.getElementById('homeArrivee');
+            const departInput = document.getElementById('homeDepart');
+            const nbInput = document.getElementById('homeNbPersonnes');
+            if (!arriveeInput || !departInput) return;
+
+            function addDaysIso(isoDate, days) {
+                const [y, m, d] = isoDate.split('-').map(Number);
+                const dt = new Date(y, m - 1, d + days);
+                const mm = String(dt.getMonth() + 1).padStart(2, '0');
+                const dd = String(dt.getDate()).padStart(2, '0');
+                return `${dt.getFullYear()}-${mm}-${dd}`;
+            }
+
+            function syncHomeDates() {
+                if (!arriveeInput.value) return;
+                const minDepart = addDaysIso(arriveeInput.value, 1);
+                departInput.min = minDepart;
+                if (!departInput.value || departInput.value <= arriveeInput.value) {
+                    departInput.value = minDepart;
+                }
+                document.querySelectorAll('.js-reserver-chambre').forEach(function (link) {
+                    const url = new URL(link.href, window.location.origin);
+                    url.searchParams.set('arrivee', arriveeInput.value);
+                    url.searchParams.set('depart', departInput.value);
+                    if (nbInput && nbInput.value) {
+                        url.searchParams.set('nbPersonnes', nbInput.value);
+                    }
+                    link.href = url.toString();
+                });
+            }
+
+            arriveeInput.addEventListener('change', syncHomeDates);
+            departInput.addEventListener('change', syncHomeDates);
+            if (nbInput) nbInput.addEventListener('change', syncHomeDates);
+            syncHomeDates();
+        })();
+    </script>
+}

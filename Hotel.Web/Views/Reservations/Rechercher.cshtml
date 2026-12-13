@@ -4,13 +4,13 @@
 }
 
 <div class="container py-4">
-    <!-- BARRE DE RECHERCHE FILTRES AVEC FOND PRESTIGE -->
-    <div class="p-4 p-md-5 mb-5 shadow-lg position-relative overflow-hidden" 
-         style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.90) 0%, rgba(27, 42, 65, 0.92) 100%), url('https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1600&q=80') center center / cover no-repeat; color: #FFFFFF; border-radius: 24px; border: 1.5px solid rgba(201, 162, 77, 0.4);"
+    <!-- BARRE DE RECHERCHE FILTRES AVEC FOND ÉMERAUDE PROFOND -->
+    <div class="p-4 p-md-5 mb-5 shadow-lg position-relative overflow-hidden"
+         style="background: linear-gradient(135deg, rgba(10, 29, 23, 0.90) 0%, rgba(15, 41, 34, 0.92) 100%), url('https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1600&q=80') center center / cover no-repeat; color: #FFFFFF; border-radius: 24px; border: 1.5px solid rgba(212, 175, 106, 0.45);"
          data-aos="fade-down">
-        
+
         <div class="text-center mb-4">
-            <span class="badge badge-gold px-3 py-2 mb-2">✦ RÉSERVATION IMMÉDIATE ✦</span>
+            <span class="badge badge-gold px-3 py-2 mb-2" style="color: #F4E4BE;">MAISON ZELLIGE · RÉSERVATION IMMÉDIATE</span>
             <h1 class="h2 font-serif text-white fw-bold mb-1">Disponibilités &amp; Séjours d'Exception</h1>
             <p class="text-light text-opacity-80 small">Trouvez la chambre idéale pour votre escapade au meilleur tarif garanti.</p>
         </div>
@@ -18,34 +18,34 @@
         @if (TempData["Error"] != null)
         {
             <div class="alert alert-warning py-2 mb-4 text-center">
-                <i class="bi bi-exclamation-triangle me-2"></i> @TempData["Error"]
+                <i data-lucide="alert-triangle" class="lucide-icon me-2"></i> @TempData["Error"]
             </div>
         }
 
-        <form asp-action="Rechercher" method="get" class="row g-3 align-items-end" 
-              style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px); border-radius: 16px; padding: 1.5rem; color: #1F2933; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
-            
+        <form asp-action="Rechercher" method="get" class="row g-3 align-items-end"
+              style="background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px); border-radius: 16px; padding: 1.5rem; color: #1C2422; box-shadow: 0 10px 30px rgba(10, 29, 23, 0.25);">
+
             <div class="col-md-3">
-                <label asp-for="DateArrivee" class="form-label text-dark small fw-bold mb-1">
-                    <i class="bi bi-calendar-event text-warning me-1"></i> ARRIVÉE
+                <label for="DateArrivee" class="form-label">
+                    <i data-lucide="calendar" class="lucide-icon text-accent"></i> Arrivée
                 </label>
-                <div class="input-group">
-                    <input asp-for="DateArrivee" type="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
-                </div>
+                <input id="DateArrivee" name="arrivee" type="date" class="form-control"
+                       value="@Model.DateArrivee.ToString("yyyy-MM-dd")"
+                       min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
             </div>
 
             <div class="col-md-3">
-                <label asp-for="DateDepart" class="form-label text-dark small fw-bold mb-1">
-                    <i class="bi bi-calendar-check text-warning me-1"></i> DÉPART
+                <label for="DateDepart" class="form-label">
+                    <i data-lucide="calendar-check" class="lucide-icon text-accent"></i> Départ
                 </label>
-                <div class="input-group">
-                    <input asp-for="DateDepart" type="date" class="form-control" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" required />
-                </div>
+                <input id="DateDepart" name="depart" type="date" class="form-control"
+                       value="@Model.DateDepart.ToString("yyyy-MM-dd")"
+                       min="@Model.DateArrivee.AddDays(1).ToString("yyyy-MM-dd")" required />
             </div>
 
             <div class="col-md-2">
-                <label asp-for="NbPersonnes" class="form-label text-dark small fw-bold mb-1">
-                    <i class="bi bi-people text-warning me-1"></i> VOYAGEURS
+                <label asp-for="NbPersonnes" class="form-label">
+                    <i data-lucide="users" class="lucide-icon text-accent"></i> Voyageurs
                 </label>
                 <select asp-for="NbPersonnes" class="form-select">
                     @for (int i = 1; i <= 6; i++)
@@ -56,8 +56,8 @@
             </div>
 
             <div class="col-md-2">
-                <label asp-for="TypeChambreId" class="form-label text-dark small fw-bold mb-1">
-                    <i class="bi bi-door-open text-warning me-1"></i> CATÉGORIE
+                <label asp-for="TypeChambreId" class="form-label">
+                    <i data-lucide="door-open" class="lucide-icon text-accent"></i> Catégorie
                 </label>
                 <select asp-for="TypeChambreId" class="form-select">
                     <option value="">Tous les types</option>
@@ -69,8 +69,8 @@
             </div>
 
             <div class="col-md-2">
-                <button type="submit" class="btn btn-gold w-100 py-2 fw-bold shadow-sm">
-                    <i class="bi bi-filter me-1"></i> Filtrer
+                <button type="submit" class="btn btn-gold w-100 py-2 shadow-sm" style="min-height: 46px;">
+                    <i data-lucide="sliders-horizontal" class="lucide-icon"></i> Filtrer
                 </button>
             </div>
         </form>
@@ -86,7 +86,7 @@
             </p>
         </div>
         <span class="badge badge-gold px-3 py-2 fs-6 shadow-sm">
-            <i class="bi bi-check2-circle me-1"></i> @(Model.Resultats?.Count() ?? 0) option(s) trouvée(s)
+            <i data-lucide="check-circle-2" class="lucide-icon me-1"></i> @(Model.Resultats?.Count() ?? 0) option(s) trouvée(s)
         </span>
     </div>
 
@@ -96,8 +96,8 @@
         <div class="row g-4">
             @foreach (var dispo in Model.Resultats)
             {
-                var image = dispo.ImageUrl 
-                         ?? (dispo.TypeChambreId == 1 
+                var image = dispo.ImageUrl
+                         ?? (dispo.TypeChambreId == 1
                              ? "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=80"
                              : dispo.TypeChambreId == 2
                              ? "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=80"
@@ -105,16 +105,15 @@
 
                 <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="@delay">
                     <div class="luxury-card h-100 shadow-sm">
-                        <!-- Image Haute Définition avec Zoom au survol -->
                         <div class="room-card-img-container">
                             <img src="@image" alt="@dispo.TypeLibelle" class="room-card-img" loading="lazy" />
                             <div class="room-card-badge-top">
                                 <span class="badge badge-status-disponible shadow">
-                                    <i class="bi bi-check-lg me-1"></i> Disponible
+                                    <i data-lucide="check" class="lucide-icon me-1"></i> Disponible
                                 </span>
                             </div>
                             <div class="room-card-price-tag shadow">
-                                @dispo.PrixTotal.ToString("N0") €
+                                @dispo.PrixTotal.ToString("N0") DH
                                 <span>total</span>
                             </div>
                         </div>
@@ -126,7 +125,7 @@
                                 <div>
                                     <h3 class="h5 fw-bold font-serif mb-0 text-primary">@dispo.TypeLibelle</h3>
                                     <span class="text-muted small">
-                                        <i class="bi bi-door-closed text-warning me-1"></i> Chambre n°<strong>@dispo.Numero</strong> (Étage @dispo.Etage)
+                                        <i data-lucide="door-closed" class="lucide-icon text-accent me-1"></i> Chambre n°<strong>@dispo.Numero</strong> (Étage @dispo.Etage)
                                     </span>
                                 </div>
                             </div>
@@ -137,23 +136,23 @@
 
                             <div class="d-flex flex-wrap gap-2 my-3">
                                 <span class="badge bg-light text-dark border">
-                                    <i class="bi bi-person me-1"></i> Jusqu'à @dispo.Capacite pers.
+                                    <i data-lucide="user" class="lucide-icon me-1"></i> Jusqu'à @dispo.Capacite pers.
                                 </span>
                                 <span class="badge bg-light text-dark border">
-                                    <i class="bi bi-moon-stars me-1"></i> @dispo.NbNuits nuits
+                                    <i data-lucide="moon" class="lucide-icon me-1"></i> @dispo.NbNuits nuits
                                 </span>
                                 <span class="badge bg-light text-muted border">
-                                    <i class="bi bi-wifi text-success me-1"></i> Wi-Fi
+                                    <i data-lucide="wifi" class="lucide-icon text-success me-1"></i> Wi-Fi
                                 </span>
                             </div>
 
                             <div class="d-flex justify-content-between align-items-center pt-3 border-top border-light-subtle">
                                 <div>
                                     <div class="room-price" style="font-size: 1.45rem;">
-                                        @dispo.PrixTotal.ToString("N0") €
+                                        @dispo.PrixTotal.ToString("N0") DH
                                         <span class="small">total</span>
                                     </div>
-                                    <div class="text-muted small">@dispo.PrixParNuitMoyen.ToString("N0") € / nuit</div>
+                                    <div class="text-muted small">@dispo.PrixParNuitMoyen.ToString("N0") DH / nuit</div>
                                 </div>
                                 <a asp-action="Confirmer"
                                    asp-route-chambreId="@dispo.ChambreId"
@@ -161,7 +160,7 @@
                                    asp-route-depart="@Model.DateDepart.ToString("yyyy-MM-dd")"
                                    asp-route-nbPersonnes="@Model.NbPersonnes"
                                    class="btn btn-gold px-3 shadow-sm">
-                                    Réserver <i class="bi bi-arrow-right ms-1"></i>
+                                    Réserver <i data-lucide="arrow-right" class="lucide-icon ms-1"></i>
                                 </a>
                             </div>
                         </div>
@@ -174,7 +173,7 @@
     else
     {
         <div class="card p-5 text-center border-0 shadow-sm rounded-4" data-aos="zoom-in">
-            <div class="brand-gold display-3 mb-3"><i class="bi bi-calendar-x"></i></div>
+            <div class="brand-gold display-3 mb-3"><i data-lucide="calendar-x-2" class="lucide-xl"></i></div>
             <h3 class="font-serif">Aucune chambre disponible sur cette période</h3>
             <p class="text-muted col-md-6 mx-auto">
                 Toutes nos chambres correspondant à vos critères sont actuellement réservées pour ces dates.
@@ -186,3 +185,33 @@
         </div>
     }
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const arriveeInput = document.getElementById('DateArrivee');
+            const departInput = document.getElementById('DateDepart');
+            if (!arriveeInput || !departInput) return;
+
+            function addDaysIso(isoDate, days) {
+                const [y, m, d] = isoDate.split('-').map(Number);
+                const dt = new Date(y, m - 1, d + days);
+                const mm = String(dt.getMonth() + 1).padStart(2, '0');
+                const dd = String(dt.getDate()).padStart(2, '0');
+                return `${dt.getFullYear()}-${mm}-${dd}`;
+            }
+
+            function syncDepartMin() {
+                if (!arriveeInput.value) return;
+                const minDepart = addDaysIso(arriveeInput.value, 1);
+                departInput.min = minDepart;
+                if (!departInput.value || departInput.value <= arriveeInput.value) {
+                    departInput.value = minDepart;
+                }
+            }
+
+            arriveeInput.addEventListener('change', syncDepartMin);
+            syncDepartMin();
+        })();
+    </script>
+}

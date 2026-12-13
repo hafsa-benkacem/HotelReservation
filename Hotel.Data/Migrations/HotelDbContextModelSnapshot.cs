@@ -129,6 +129,83 @@ namespace Hotel.Data.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("Hotel.Core.AuditLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("DateAction")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Details")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Entite")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EntiteId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UtilisateurEmail")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UtilisateurRole")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AuditLogs");
+                });
+
+            modelBuilder.Entity("Hotel.Core.AvisClient", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClientId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Commentaire")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("DateCreation")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("EstApprouve")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Note")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReservationId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClientId");
+
+                    b.HasIndex("ReservationId")
+                        .IsUnique();
+
+                    b.ToTable("AvisClients");
+                });
+
             modelBuilder.Entity("Hotel.Core.Chambre", b =>
                 {
                     b.Property<int>("Id")
@@ -143,6 +220,9 @@ namespace Hotel.Data.Migrations
                     b.Property<string>("Numero")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("Proprete")
+                        .HasColumnType("int");
 
                     b.Property<int>("Statut")
                         .HasColumnType("int");
@@ -204,6 +284,52 @@ namespace Hotel.Data.Migrations
                     b.ToTable("Clients");
                 });
 
+            modelBuilder.Entity("Hotel.Core.CodePromo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("DateDebut")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DateFin")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("EstActif")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("MontantRemiseFixe")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("NbMaxUtilisations")
+                        .HasColumnType("int");
+
+                    b.Property<int>("NbUtilisations")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PourcentageRemise")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("CodesPromo");
+                });
+
             modelBuilder.Entity("Hotel.Core.ImageChambre", b =>
                 {
                     b.Property<int>("Id")
@@ -257,6 +383,40 @@ namespace Hotel.Data.Migrations
                     b.ToTable("Paiements");
                 });
 
+            modelBuilder.Entity("Hotel.Core.Prestation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Categorie")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("EstActif")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Libelle")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ModeTarification")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PrixUnitaire")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Prestations");
+                });
+
             modelBuilder.Entity("Hotel.Core.Reservation", b =>
                 {
                     b.Property<int>("Id")
@@ -271,10 +431,19 @@ namespace Hotel.Data.Migrations
                     b.Property<int>("ClientId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("CodePromoId")
+                        .HasColumnType("int");
+
                     b.Property<string>("CreeParUserId")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("DateArrivee")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateCheckIn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateCheckOut")
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime>("DateCreation")
@@ -282,6 +451,14 @@ namespace Hotel.Data.Migrations
 
                     b.Property<DateTime>("DateDepart")
                         .HasColumnType("datetime2");
+
+                    b.Property<decimal>("MontantHebergement")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("MontantRemise")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("MontantTotal")
                         .HasPrecision(18, 2)
@@ -302,12 +479,55 @@ namespace Hotel.Data.Migrations
 
                     b.HasIndex("ClientId");
 
+                    b.HasIndex("CodePromoId");
+
                     b.HasIndex("Reference")
                         .IsUnique();
 
                     b.HasIndex("DateArrivee", "DateDepart");
 
                     b.ToTable("Reservations");
+                });
+
+            modelBuilder.Entity("Hotel.Core.ReservationPrestation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DateAjout")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LibelleSnapshot")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("PrestationId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PrixUnitaire")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Quantite")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReservationId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("SousTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PrestationId");
+
+                    b.HasIndex("ReservationId");
+
+                    b.ToTable("ReservationPrestations");
                 });
 
             modelBuilder.Entity("Hotel.Core.Tarif", b =>
@@ -508,6 +728,25 @@ namespace Hotel.Data.Migrations
                     b.Navigation("Reservation");
                 });
 
+            modelBuilder.Entity("Hotel.Core.AvisClient", b =>
+                {
+                    b.HasOne("Hotel.Core.Client", "Client")
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Hotel.Core.Reservation", "Reservation")
+                        .WithOne("Avis")
+                        .HasForeignKey("Hotel.Core.AvisClient", "ReservationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Client");
+
+                    b.Navigation("Reservation");
+                });
+
             modelBuilder.Entity("Hotel.Core.Chambre", b =>
                 {
                     b.HasOne("Hotel.Core.TypeChambre", "TypeChambre")
@@ -565,9 +804,35 @@ namespace Hotel.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Hotel.Core.CodePromo", "CodePromo")
+                        .WithMany()
+                        .HasForeignKey("CodePromoId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Chambre");
 
                     b.Navigation("Client");
+
+                    b.Navigation("CodePromo");
+                });
+
+            modelBuilder.Entity("Hotel.Core.ReservationPrestation", b =>
+                {
+                    b.HasOne("Hotel.Core.Prestation", "Prestation")
+                        .WithMany()
+                        .HasForeignKey("PrestationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Hotel.Core.Reservation", "Reservation")
+                        .WithMany("Prestations")
+                        .HasForeignKey("ReservationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Prestation");
+
+                    b.Navigation("Reservation");
                 });
 
             modelBuilder.Entity("Hotel.Core.Tarif", b =>
@@ -649,7 +914,11 @@ namespace Hotel.Data.Migrations
 
             modelBuilder.Entity("Hotel.Core.Reservation", b =>
                 {
+                    b.Navigation("Avis");
+
                     b.Navigation("Paiements");
+
+                    b.Navigation("Prestations");
                 });
 
             modelBuilder.Entity("Hotel.Core.TypeChambre", b =>

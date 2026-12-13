@@ -16,6 +16,7 @@ public class ReservationsController : Controller
     private readonly IChambreService _chambreService;
     private readonly IPdfService _pdfService;
     private readonly IEmailService _emailService;
+    private readonly IAuditService _auditService;
     private readonly HotelDbContext _context;
     private readonly UserManager<AppUser> _userManager;
     private readonly ILogger<ReservationsController> _logger;
@@ -25,6 +26,7 @@ public class ReservationsController : Controller
         IChambreService chambreService,
         IPdfService pdfService,
         IEmailService emailService,
+        IAuditService auditService,
         HotelDbContext context,
         UserManager<AppUser> userManager,
         ILogger<ReservationsController> logger)
@@ -33,21 +35,28 @@ public class ReservationsController : Controller
         _chambreService = chambreService;
         _pdfService = pdfService;
         _emailService = emailService;
+        _auditService = auditService;
         _context = context;
         _userManager = userManager;
         _logger = logger;
     }
 
     [HttpGet]
-    public async Task<IActionResult> Rechercher(DateTime? arrivee, DateTime? depart, int? nbPersonnes, int? typeChambreId)
+    public async Task<IActionResult> Rechercher(
+        DateTime? arrivee,
+        DateTime? depart,
+        int? nbPersonnes,
+        int? typeChambreId,
+        DateTime? DateArrivee = null,
+        DateTime? DateDepart = null)
     {
-        var dateArrivee = arrivee ?? DateTime.Today;
+        var dateArrivee = (arrivee ?? DateArrivee ?? DateTime.Today).Date;
         if (dateArrivee < DateTime.Today)
         {
             dateArrivee = DateTime.Today;
         }
 
-        var dateDepart = depart ?? dateArrivee.AddDays(1);
+        var dateDepart = (depart ?? DateDepart ?? dateArrivee.AddDays(1)).Date;
         if (dateDepart <= dateArrivee)
         {
             dateDepart = dateArrivee.AddDays(1);
@@ -109,6 +118,11 @@ public class ReservationsController : Controller
 
         var nbNuits = (int)(depart.Date - arrivee.Date).TotalDays;
         var montantTotal = await _reservationService.CalculerMontantTotalAsync(chambre.TypeChambreId, arrivee, depart);
+        var prestations = await _context.Prestations
+            .AsNoTracking()
+            .Where(p => p.EstActif)
+            .OrderBy(p => p.Categorie).ThenBy(p => p.Libelle)
+            .ToListAsync();
 
         var model = new ReservationConfirmViewModel
         {
@@ -120,7 +134,9 @@ public class ReservationsController : Controller
             DateDepart = depart.Date,
             NbPersonnes = nbPersonnes,
             NbNuits = nbNuits,
+            MontantHebergement = montantTotal,
             MontantTotal = montantTotal,
+            PrestationsDisponibles = prestations,
             ClientNom = client.Nom,
             ClientPrenom = client.Prenom,
             ClientEmail = client.Email,
@@ -128,6 +144,14 @@ public class ReservationsController : Controller
         };
 
         return View(model);
+    }
+
+    [Authorize]
+    [HttpGet]
+    public async Task<IActionResult> ValiderPromo(string code, decimal montantBase)
+    {
+        var res = await _reservationService.ValiderCodePromoAsync(code, montantBase);
+        return Json(res);
     }
 
     [Authorize]
@@ -150,43 +174,54 @@ public class ReservationsController : Controller
             DateArrivee = model.DateArrivee,
             DateDepart = model.DateDepart,
             NbPersonnes = model.NbPersonnes,
-            CreeParUserId = user.Id
+            CreeParUserId = user.Id,
+            CodePromo = model.CodePromo,
+            Prestations = (model.SelectedPrestationIds ?? new List<int>())
+                .Distinct()
+                .Select(id => new PrestationSelectionDto { PrestationId = id, Quantite = 1 })
+                .ToList()
         };
 
         var result = await _reservationService.CreerReservationAsync(request);
 
         if (!result.Succes || result.Reservation == null)
         {
+            model.PrestationsDisponibles = await _context.Prestations.AsNoTracking().Where(p => p.EstActif).ToListAsync();
             ModelState.AddModelError(string.Empty, result.MessageErreur ?? "Échec de l'enregistrement de la réservation.");
             return View(model);
         }
 
-        // FO-04 / Sequence 10.1 : Génération du bon PDF et envoi asynchrone du courriel de confirmation
+        await _auditService.EnregistrerAsync(
+            user.Email ?? client.Email,
+            "Client",
+            "Création Réservation",
+            "Reservation",
+            result.Reservation.Reference.ToString()[..8].ToUpperInvariant(),
+            $"Chambre #{result.Reservation.ChambreId} · Total {result.Reservation.MontantTotal:N2} DH" +
+            (result.Reservation.MontantRemise > 0 ? $" (Promo -{result.Reservation.MontantRemise:N2} DH)" : ""));
+
+        // FO-04 / Sequence 10.1 : Génération du bon PDF et envoi du courriel de confirmation
+        string msgEmail = "Votre réservation a été confirmée avec succès.";
         try
         {
             var reservationComplete = await _reservationService.ObtenirParReferenceAsync(result.Reservation.Reference);
             if (reservationComplete != null)
             {
                 var pdfBytes = _pdfService.GenererBonReservationPdf(reservationComplete);
-                _ = Task.Run(async () =>
-                {
-                    try
-                    {
-                        await _emailService.EnvoyerConfirmationReservationAsync(reservationComplete, pdfBytes);
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogError(ex, "Erreur lors de l'envoi asynchrone de l'e-mail pour la référence {Ref}", reservationComplete.Reference);
-                    }
-                });
+                var emailRes = await _emailService.EnvoyerConfirmationReservationAsync(reservationComplete, pdfBytes);
+                msgEmail = emailRes.Succes
+                    ? (emailRes.EstModeSimulation
+                        ? "Réservation confirmée ! Le bon PDF avec QR Code a été généré (e-mail archivé localement .eml — SMTP non configuré)."
+                        : "Félicitations ! Votre réservation est confirmée et votre bon PDF avec QR Code a été envoyé par e-mail.")
+                    : $"Réservation confirmée ! Note e-mail : {emailRes.Message}";
             }
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Impossible de préparer l'envoi d'e-mail pour la réservation {Ref}", result.Reservation.Reference);
+            _logger.LogWarning(ex, "Impossible d'envoyer l'e-mail pour la réservation {Ref}", result.Reservation.Reference);
         }
 
-        TempData["Success"] = "Félicitations ! Votre réservation a été confirmée avec succès. Un e-mail contenant votre bon avec QR Code vous a été envoyé.";
+        TempData["Success"] = msgEmail;
         return RedirectToAction(nameof(Details), new { reference = result.Reservation.Reference });
     }
 
@@ -246,6 +281,88 @@ public class ReservationsController : Controller
 
     [Authorize]
     [HttpGet]
+    public async Task<IActionResult> TelechargerFacturePdf(Guid reference)
+    {
+        var reservation = await _reservationService.ObtenirParReferenceAsync(reference);
+        if (reservation == null)
+        {
+            return NotFound();
+        }
+
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+        {
+            return Challenge();
+        }
+
+        var estStaff = User.IsInRole("Admin") || User.IsInRole("Employe");
+        if (!estStaff && reservation.Client?.UserId != user.Id)
+        {
+            return Forbid();
+        }
+
+        var pdfBytes = _pdfService.GenererFacturePdf(reservation);
+        var nomFichier = $"Facture_MaisonZellige_{reservation.Reference.ToString()[..8].ToUpperInvariant()}.pdf";
+
+        return File(pdfBytes, "application/pdf", nomFichier);
+    }
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> LaisserAvis(Guid reference, int note, string commentaire)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Challenge();
+
+        var reservation = await _context.Reservations
+            .Include(r => r.Client)
+            .Include(r => r.Avis)
+            .FirstOrDefaultAsync(r => r.Reference == reference);
+
+        if (reservation == null) return NotFound();
+        if (reservation.Client?.UserId != user.Id) return Forbid();
+
+        if (reservation.Statut != StatutReservation.Terminee)
+        {
+            TempData["Error"] = "Vous pourrez déposer un avis vérifié une fois votre séjour terminé.";
+            return RedirectToAction(nameof(Details), new { reference });
+        }
+
+        if (reservation.Avis != null)
+        {
+            TempData["Error"] = "Vous avez déjà publié un avis pour ce séjour.";
+            return RedirectToAction(nameof(Details), new { reference });
+        }
+
+        var clampedNote = Math.Clamp(note, 1, 5);
+        var texte = string.IsNullOrWhiteSpace(commentaire) ? "Excellent séjour à Maison Zellige." : commentaire.Trim();
+
+        _context.AvisClients.Add(new AvisClient
+        {
+            ReservationId = reservation.Id,
+            ClientId = reservation.ClientId,
+            Note = clampedNote,
+            Commentaire = texte,
+            EstApprouve = true,
+            DateCreation = DateTime.UtcNow
+        });
+        await _context.SaveChangesAsync();
+
+        await _auditService.EnregistrerAsync(
+            user.Email ?? "",
+            "Client",
+            "Avis Client",
+            "AvisClient",
+            reservation.Reference.ToString()[..8].ToUpperInvariant(),
+            $"Note {clampedNote}/5 déposée");
+
+        TempData["Success"] = "Merci ! Votre avis vérifié a bien été publié.";
+        return RedirectToAction(nameof(Details), new { reference });
+    }
+
+    [Authorize]
+    [HttpGet]
     public async Task<IActionResult> MesReservations()
     {
         var user = await _userManager.GetUserAsync(User);
@@ -255,7 +372,11 @@ public class ReservationsController : Controller
         }
 
         var client = await ObtenirOuCreerClientAsync(user);
-        var reservations = await _reservationService.ObtenirReservationsClientAsync(client.Id);
+        var reservations = (await _reservationService.ObtenirReservationsClientAsync(client.Id)).ToList();
+
+        ViewBag.ClientPrenom = string.IsNullOrWhiteSpace(client.Prenom) ? user.Prenom : client.Prenom;
+        ViewBag.ClientNom = string.IsNullOrWhiteSpace(client.Nom) ? user.Nom : client.Nom;
+        ViewBag.ClientEmail = client.Email;
 
         return View(reservations);
     }
@@ -318,6 +439,7 @@ public class ReservationsController : Controller
     {
         var reservation = await _context.Reservations
             .Include(r => r.Client)
+            .Include(r => r.Chambre).ThenInclude(c => c!.TypeChambre)
             .Include(r => r.Paiements)
             .FirstOrDefaultAsync(r => r.Reference == model.Reference);
 
@@ -338,7 +460,30 @@ public class ReservationsController : Controller
             return Forbid();
         }
 
+        // Normalisation décimale (accepte '.' et ',' quelle que soit la culture Windows/navigateur)
+        if (Request.Form.TryGetValue(nameof(model.Montant), out var rawMontant) &&
+            decimal.TryParse(rawMontant.ToString().Trim().Replace(',', '.'),
+                System.Globalization.NumberStyles.Number,
+                System.Globalization.CultureInfo.InvariantCulture,
+                out var parsedMontant))
+        {
+            model.Montant = parsedMontant;
+            ModelState.Remove(nameof(model.Montant));
+        }
+
         var reste = reservation.ResteAPayer();
+        model.MontantTotal = reservation.MontantTotal;
+        model.DejaPaye = reservation.TotalPaye();
+        model.ResteAPayer = reste;
+        model.ChambreLibelle = reservation.Chambre?.TypeChambre?.Libelle ?? "Chambre Prestige";
+        model.NumeroChambre = reservation.Chambre?.Numero ?? string.Empty;
+        model.DatesSejour = $"Du {reservation.DateArrivee:dd/MM/yyyy} au {reservation.DateDepart:dd/MM/yyyy}";
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
         if (model.Montant <= 0)
         {
             ModelState.AddModelError(nameof(model.Montant), "Le montant du paiement doit être supérieur à zéro.");
@@ -348,7 +493,7 @@ public class ReservationsController : Controller
         // Règle RG5 : Le montant cumulé des paiements ne peut pas dépasser le montant total
         if (model.Montant > reste)
         {
-            ModelState.AddModelError(nameof(model.Montant), $"Le montant ({model.Montant:N2} €) dépasse le reste à payer ({reste:N2} €) (Règle RG5).");
+            ModelState.AddModelError(nameof(model.Montant), $"Le montant ({model.Montant:N2} DH) dépasse le reste à payer ({reste:N2} DH) (Règle RG5).");
             return View(model);
         }
 
@@ -370,8 +515,31 @@ public class ReservationsController : Controller
 
         await _context.SaveChangesAsync();
 
-        _logger.LogInformation("Paiement en ligne de {Montant} € effectué avec succès pour la réservation {Reference}", model.Montant, reservation.Reference);
-        TempData["Success"] = $"Paiement de {model.Montant:N2} € par carte bancaire validé avec succès ! Votre réservation est confirmée.";
+        await _auditService.EnregistrerAsync(
+            user.Email ?? reservation.Client?.Email ?? "",
+            User.IsInRole("Admin") ? "Admin" : User.IsInRole("Employe") ? "Employe" : "Client",
+            "Paiement en ligne",
+            "Reservation",
+            reservation.Reference.ToString()[..8].ToUpperInvariant(),
+            $"Encaissement carte {model.Montant:N2} DH");
+
+        // Envoi du reçu de paiement par e-mail avec le bon PDF mis à jour
+        string emailInfo = string.Empty;
+        try
+        {
+            var pdfBytes = _pdfService.GenererBonReservationPdf(reservation);
+            var emailRes = await _emailService.EnvoyerConfirmationPaiementAsync(reservation, paiement, pdfBytes);
+            emailInfo = emailRes.Succes
+                ? (emailRes.EstModeSimulation ? " (Reçu archivé localement .eml — SMTP non configuré)" : " Un reçu a été envoyé par e-mail.")
+                : $" (Note e-mail : {emailRes.Message})";
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Erreur lors de l'envoi du reçu de paiement par e-mail pour {Ref}", reservation.Reference);
+        }
+
+        _logger.LogInformation("Paiement en ligne de {Montant} DH effectué avec succès pour la réservation {Reference}", model.Montant, reservation.Reference);
+        TempData["Success"] = $"Paiement de {model.Montant:N2} DH par carte bancaire validé avec succès !{emailInfo}";
 
         return RedirectToAction(nameof(Details), new { reference = reservation.Reference });
     }
@@ -402,6 +570,22 @@ public class ReservationsController : Controller
         var succes = await _reservationService.AnnulerReservationAsync(id, "Annulation par le client depuis l'espace web");
         if (succes)
         {
+            try
+            {
+                await _emailService.EnvoyerAnnulationReservationAsync(reservation, "Annulation demandée depuis votre Espace Client");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Impossible d'envoyer l'e-mail d'annulation pour {Ref}", reservation.Reference);
+            }
+
+            await _auditService.EnregistrerAsync(
+                user.Email ?? "",
+                estStaff ? "Staff" : "Client",
+                "Annulation Réservation",
+                "Reservation",
+                reservation.Reference.ToString()[..8].ToUpperInvariant(),
+                "Annulée depuis l'espace Web");
             TempData["Success"] = "Votre réservation a été annulée avec succès.";
         }
         else

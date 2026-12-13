@@ -25,14 +25,24 @@ public partial class LoginWindow : Window
         }
     }
 
+    private void BtnFillAdmin_Click(object sender, RoutedEventArgs e)
+    {
+        _viewModel.Email = "admin@hotel.com";
+        TxtPassword.Password = "Admin123$";
+    }
+
+    private void BtnFillEmploye_Click(object sender, RoutedEventArgs e)
+    {
+        _viewModel.Email = "employe@hotel.com";
+        TxtPassword.Password = "Employe123$";
+    }
+
     private void OnLoginSuccess(Services.StaffLoginResult result)
     {
-        // Ouverture de la fenêtre principale
         var mainWin = ((App)Application.Current).ServiceProvider.GetRequiredService<MainWindow>();
         Application.Current.MainWindow = mainWin;
         mainWin.Show();
 
-        // Fermeture de la fenêtre de connexion
         _viewModel.LoginSuccess -= OnLoginSuccess;
         Close();
     }

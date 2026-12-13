@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Hotel.Core;
 using Hotel.Core.DTOs;
 
 namespace Hotel.Web.Models;
@@ -23,7 +24,7 @@ public class RechercheDisponibiliteViewModel
     public int? TypeChambreId { get; set; }
 
     public IEnumerable<ChambreDisponibleDto> Resultats { get; set; } = new List<ChambreDisponibleDto>();
-    public IEnumerable<Hotel.Core.TypeChambre> TypesChambres { get; set; } = new List<Hotel.Core.TypeChambre>();
+    public IEnumerable<TypeChambre> TypesChambres { get; set; } = new List<TypeChambre>();
 }
 
 public class ReservationConfirmViewModel
@@ -51,10 +52,18 @@ public class ReservationConfirmViewModel
 
     public int NbNuits { get; set; }
 
+    public decimal MontantHebergement { get; set; }
+    public decimal MontantRemise { get; set; }
+
     [Display(Name = "Montant total")]
     public decimal MontantTotal { get; set; }
 
-    // Infos client pré-remplies
+    [Display(Name = "Code promo")]
+    public string? CodePromo { get; set; }
+
+    public List<int> SelectedPrestationIds { get; set; } = new();
+    public List<Prestation> PrestationsDisponibles { get; set; } = new();
+
     public string ClientNom { get; set; } = string.Empty;
     public string ClientPrenom { get; set; } = string.Empty;
     public string ClientEmail { get; set; } = string.Empty;

@@ -18,9 +18,6 @@ public class ReservationService : IReservationService
         _logger = logger;
     }
 
-    /// <summary>
-    /// Recherche les chambres disponibles selon les critères RG1 et RG3.
-    /// </summary>
     public async Task<IEnumerable<ChambreDisponibleDto>> RechercherDisponibilitesAsync(
         DateTime arrivee,
         DateTime depart,
@@ -36,7 +33,6 @@ public class ReservationService : IReservationService
         var dateDepart = depart.Date;
         var nbNuits = (int)(dateDepart - dateArrivee).TotalDays;
 
-        // 1. Récupération des IDs des chambres déjà réservées sur cette période (RG1)
         var chambresReserveesIds = await _context.Reservations
             .AsNoTracking()
             .Where(r => r.Statut != StatutReservation.Annulee &&
@@ -45,11 +41,10 @@ public class ReservationService : IReservationService
             .Distinct()
             .ToListAsync();
 
-        // 2. Requête sur les chambres physiques disponibles
         var query = _context.Chambres
             .AsNoTracking()
             .Include(c => c.TypeChambre)
-                .ThenInclude(tc => tc.Images)
+                .ThenInclude(tc => tc!.Images)
             .Where(c => c.Statut == StatutChambre.Disponible && !chambresReserveesIds.Contains(c.Id));
 
         if (typeChambreId.HasValue && typeChambreId.Value > 0)
@@ -64,7 +59,6 @@ public class ReservationService : IReservationService
 
         var chambresDisponibles = await query.ToListAsync();
 
-        // 3. Calcul du prix pour chaque type de chambre disponible (RG4)
         var resultats = new List<ChambreDisponibleDto>();
         var cachePrixParType = new Dictionary<int, decimal>();
 
@@ -95,9 +89,6 @@ public class ReservationService : IReservationService
         return resultats.OrderBy(r => r.PrixTotal).ThenBy(r => r.Numero);
     }
 
-    /// <summary>
-    /// Calcule le montant total d'un séjour nuit par nuit selon la tarification en vigueur (RG4).
-    /// </summary>
     public async Task<decimal> CalculerMontantTotalAsync(int typeChambreId, DateTime arrivee, DateTime depart)
     {
         if (depart <= arrivee) return 0m;
@@ -114,9 +105,8 @@ public class ReservationService : IReservationService
 
         for (var date = dateArrivee; date < dateDepart; date = date.AddDays(1))
         {
-            // Recherche du tarif en vigueur pour cette nuit
             var tarifNuit = tarifs.FirstOrDefault(t => t.DateDebut.Date <= date && date < t.DateFin.Date)
-                         ?? tarifs.FirstOrDefault(); // Tarif par défaut si hors saison spécifique
+                         ?? tarifs.FirstOrDefault();
 
             if (tarifNuit != null)
             {
@@ -127,12 +117,38 @@ public class ReservationService : IReservationService
         return montantTotal;
     }
 
-    /// <summary>
-    /// Enregistre une réservation de façon transactionnelle avec contrôle de non-chevauchement (RG1, RG2, RG3, RG6).
-    /// </summary>
+    public async Task<CodePromoValidationDto> ValiderCodePromoAsync(string code, decimal montantBase)
+    {
+        if (string.IsNullOrWhiteSpace(code))
+        {
+            return new CodePromoValidationDto { EstValide = false, Message = "Veuillez saisir un code promo." };
+        }
+
+        var normalized = code.Trim().ToUpperInvariant();
+        var promo = await _context.CodesPromo.FirstOrDefaultAsync(c => c.Code == normalized);
+
+        if (promo == null || !promo.EstValide(DateTime.UtcNow))
+        {
+            return new CodePromoValidationDto
+            {
+                EstValide = false,
+                Message = "Code promo invalide, expiré ou limite d'utilisation atteinte."
+            };
+        }
+
+        var remise = promo.CalculerRemise(montantBase);
+        return new CodePromoValidationDto
+        {
+            EstValide = true,
+            CodePromoId = promo.Id,
+            Code = promo.Code,
+            MontantRemise = remise,
+            Message = $"Code {promo.Code} appliqué (-{remise:N2} DH)"
+        };
+    }
+
     public async Task<ReservationResultDto> CreerReservationAsync(ReservationRequestDto request)
     {
-        // RG2 – Dates valides
         if (request.DateDepart <= request.DateArrivee)
         {
             return ReservationResultDto.Echec("La date de départ doit être strictement postérieure à la date d'arrivée.");
@@ -148,7 +164,6 @@ public class ReservationService : IReservationService
             return ReservationResultDto.Echec("Le nombre de personnes doit être supérieur à zéro.");
         }
 
-        // Vérification de la chambre et de sa capacité (RG3)
         var chambre = await _context.Chambres
             .Include(c => c.TypeChambre)
             .FirstOrDefaultAsync(c => c.Id == request.ChambreId);
@@ -168,14 +183,12 @@ public class ReservationService : IReservationService
             return ReservationResultDto.Echec($"La capacité de cette chambre est de {chambre.TypeChambre.Capacite} personnes.");
         }
 
-        // Vérification du client
         var clientExiste = await _context.Clients.AnyAsync(c => c.Id == request.ClientId);
         if (!clientExiste)
         {
             return ReservationResultDto.Echec("Le client spécifié n'existe pas.");
         }
 
-        // Transaction ACID pour éviter les conflits d'accès concurrents (Exigence de fiabilité)
         await using var transaction = await _context.Database.BeginTransactionAsync();
         try
         {
@@ -190,29 +203,71 @@ public class ReservationService : IReservationService
                 return ReservationResultDto.Echec("La chambre a été réservée entre-temps sur cette période.");
             }
 
-            // Calcul du tarif (RG4)
-            var montant = await CalculerMontantTotalAsync(chambre.TypeChambreId, request.DateArrivee, request.DateDepart);
+            var montantHebergement = await CalculerMontantTotalAsync(chambre.TypeChambreId, request.DateArrivee, request.DateDepart);
+            var nbNuits = Math.Max(1, (int)(request.DateDepart.Date - request.DateArrivee.Date).TotalDays);
+
+            decimal montantRemise = 0m;
+            int? codePromoId = null;
+
+            if (!string.IsNullOrWhiteSpace(request.CodePromo))
+            {
+                var normalized = request.CodePromo.Trim().ToUpperInvariant();
+                var promo = await _context.CodesPromo.FirstOrDefaultAsync(c => c.Code == normalized);
+                if (promo != null && promo.EstValide(DateTime.UtcNow))
+                {
+                    montantRemise = promo.CalculerRemise(montantHebergement);
+                    codePromoId = promo.Id;
+                    promo.NbUtilisations++;
+                }
+            }
 
             var reservation = new Reservation
             {
-                Reference = Guid.NewGuid(), // RG6 – GUID unique
+                Reference = Guid.NewGuid(),
                 ClientId = request.ClientId,
                 ChambreId = request.ChambreId,
                 DateArrivee = request.DateArrivee.Date,
                 DateDepart = request.DateDepart.Date,
                 NbPersonnes = request.NbPersonnes,
-                MontantTotal = montant,
+                MontantHebergement = montantHebergement,
+                MontantRemise = montantRemise,
+                CodePromoId = codePromoId,
                 Statut = StatutReservation.Confirmee,
                 CreeParUserId = request.CreeParUserId,
                 DateCreation = DateTime.UtcNow
             };
 
+            if (request.Prestations.Count > 0)
+            {
+                var ids = request.Prestations.Select(p => p.PrestationId).Distinct().ToList();
+                var catalogue = await _context.Prestations
+                    .Where(p => ids.Contains(p.Id) && p.EstActif)
+                    .ToDictionaryAsync(p => p.Id);
+
+                foreach (var sel in request.Prestations)
+                {
+                    if (!catalogue.TryGetValue(sel.PrestationId, out var prest)) continue;
+                    var qte = CalculerQuantiteEffective(prest, sel.Quantite, nbNuits, request.NbPersonnes);
+                    reservation.Prestations.Add(new ReservationPrestation
+                    {
+                        PrestationId = prest.Id,
+                        LibelleSnapshot = prest.Libelle,
+                        Quantite = qte,
+                        PrixUnitaire = prest.PrixUnitaire,
+                        SousTotal = qte * prest.PrixUnitaire,
+                        DateAjout = DateTime.UtcNow
+                    });
+                }
+            }
+
+            reservation.RecalculerMontantTotal();
+
             _context.Reservations.Add(reservation);
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
 
-            _logger.LogInformation("Réservation créée avec succès : Ref {Ref}, Chambre {Chambre}, Client {Client}",
-                reservation.Reference, chambre.Numero, request.ClientId);
+            _logger.LogInformation("Réservation créée : Ref {Ref}, Chambre {Chambre}, Total {Total} DH",
+                reservation.Reference, chambre.Numero, reservation.MontantTotal);
 
             return ReservationResultDto.Reussite(reservation);
         }
@@ -224,9 +279,96 @@ public class ReservationService : IReservationService
         }
     }
 
-    /// <summary>
-    /// Annule une réservation (RG8).
-    /// </summary>
+    public async Task<(bool Succes, string Message)> CheckInAsync(int reservationId)
+    {
+        var reservation = await _context.Reservations
+            .Include(r => r.Chambre)
+            .FirstOrDefaultAsync(r => r.Id == reservationId);
+
+        if (reservation == null)
+            return (false, "Réservation introuvable.");
+
+        if (reservation.Statut == StatutReservation.Annulee || reservation.Statut == StatutReservation.Terminee)
+            return (false, "Impossible d'effectuer le check-in sur une réservation annulée ou terminée.");
+
+        if (reservation.Statut == StatutReservation.EnSejour)
+            return (false, "Le client est déjà enregistré (En séjour).");
+
+        if (reservation.Chambre != null && reservation.Chambre.Proprete == StatutProprete.ANettoyer)
+            return (false, $"La chambre N° {reservation.Chambre.Numero} est marquée 'À nettoyer'. Validez le ménage avant le check-in.");
+
+        reservation.Statut = StatutReservation.EnSejour;
+        reservation.DateCheckIn = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+
+        return (true, $"Check-in validé pour la chambre N° {reservation.Chambre?.Numero}.");
+    }
+
+    public async Task<(bool Succes, string Message)> CheckOutAsync(int reservationId)
+    {
+        var reservation = await _context.Reservations
+            .Include(r => r.Chambre)
+            .FirstOrDefaultAsync(r => r.Id == reservationId);
+
+        if (reservation == null)
+            return (false, "Réservation introuvable.");
+
+        if (reservation.Statut == StatutReservation.Annulee)
+            return (false, "Impossible de clôturer une réservation annulée.");
+
+        reservation.Statut = StatutReservation.Terminee;
+        reservation.DateCheckOut = DateTime.UtcNow;
+
+        if (reservation.Chambre != null)
+        {
+            reservation.Chambre.Proprete = StatutProprete.ANettoyer;
+        }
+
+        await _context.SaveChangesAsync();
+        return (true, $"Check-out effectué. Chambre N° {reservation.Chambre?.Numero} passée en statut 'À nettoyer'.");
+    }
+
+    public async Task<(bool Succes, string Message)> AjouterPrestationAsync(int reservationId, int prestationId, int quantite = 1)
+    {
+        if (quantite <= 0) quantite = 1;
+
+        var reservation = await _context.Reservations
+            .Include(r => r.Prestations)
+            .FirstOrDefaultAsync(r => r.Id == reservationId);
+
+        if (reservation == null)
+            return (false, "Réservation introuvable.");
+
+        if (reservation.Statut == StatutReservation.Annulee)
+            return (false, "Impossible d'ajouter une prestation à une réservation annulée.");
+
+        var prestation = await _context.Prestations.FindAsync(prestationId);
+        if (prestation == null)
+            return (false, "Prestation introuvable.");
+
+        if (reservation.MontantHebergement <= 0)
+        {
+            reservation.MontantHebergement = reservation.MontantTotal - reservation.TotalPrestations() + reservation.MontantRemise;
+        }
+
+        var ligne = new ReservationPrestation
+        {
+            ReservationId = reservation.Id,
+            PrestationId = prestation.Id,
+            LibelleSnapshot = prestation.Libelle,
+            Quantite = quantite,
+            PrixUnitaire = prestation.PrixUnitaire,
+            SousTotal = quantite * prestation.PrixUnitaire,
+            DateAjout = DateTime.UtcNow
+        };
+
+        reservation.Prestations.Add(ligne);
+        reservation.RecalculerMontantTotal();
+        await _context.SaveChangesAsync();
+
+        return (true, $"Prestation '{prestation.Libelle}' (x{quantite}) ajoutée : +{ligne.SousTotal:N2} DH.");
+    }
+
     public async Task<bool> AnnulerReservationAsync(int reservationId, string? raison = null)
     {
         var reservation = await _context.Reservations.FindAsync(reservationId);
@@ -242,9 +384,6 @@ public class ReservationService : IReservationService
         return true;
     }
 
-    /// <summary>
-    /// Vérifie la disponibilité d'une chambre précise (RG1).
-    /// </summary>
     public async Task<bool> VerifierDisponibiliteChambreAsync(
         int chambreId,
         DateTime arrivee,
@@ -280,6 +419,9 @@ public class ReservationService : IReservationService
             .Include(r => r.Chambre)
                 .ThenInclude(c => c!.TypeChambre)
             .Include(r => r.Paiements)
+            .Include(r => r.Prestations)
+            .Include(r => r.CodePromo)
+            .Include(r => r.Avis)
             .FirstOrDefaultAsync(r => r.Reference == reference);
     }
 
@@ -291,6 +433,9 @@ public class ReservationService : IReservationService
             .Include(r => r.Chambre)
                 .ThenInclude(c => c!.TypeChambre)
             .Include(r => r.Paiements)
+            .Include(r => r.Prestations)
+            .Include(r => r.CodePromo)
+            .Include(r => r.Avis)
             .FirstOrDefaultAsync(r => r.Id == id);
     }
 
@@ -301,8 +446,21 @@ public class ReservationService : IReservationService
             .Include(r => r.Chambre)
                 .ThenInclude(c => c!.TypeChambre)
             .Include(r => r.Paiements)
+            .Include(r => r.Prestations)
+            .Include(r => r.Avis)
             .Where(r => r.ClientId == clientId)
             .OrderByDescending(r => r.DateCreation)
             .ToListAsync();
+    }
+
+    private static int CalculerQuantiteEffective(Prestation prest, int quantiteDemandee, int nbNuits, int nbPersonnes)
+    {
+        var baseQty = Math.Max(1, quantiteDemandee);
+        return prest.ModeTarification switch
+        {
+            ModeTarificationPrestation.ParNuit => baseQty * nbNuits,
+            ModeTarificationPrestation.ParPersonneParNuit => baseQty * nbNuits * Math.Max(1, nbPersonnes),
+            _ => baseQty
+        };
     }
 }

@@ -7,4 +7,5 @@ public interface IChambreService
     Task<IEnumerable<TypeChambre>> ObtenirTousTypesAsync();
     Task<TypeChambre?> ObtenirTypeParIdAsync(int id);
     Task<bool> ChangerStatutAsync(int chambreId, StatutChambre nouveauStatut);
+    Task<bool> ChangerPropreteAsync(int chambreId, StatutProprete nouvelleProprete);
 }

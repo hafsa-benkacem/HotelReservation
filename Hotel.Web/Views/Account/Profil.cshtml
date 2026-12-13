@@ -1,6 +1,6 @@
 @model Hotel.Web.Models.ProfilViewModel
 @{
-    ViewData["Title"] = "Mon Profil Client - Grand Hôtel Prestige";
+    ViewData["Title"] = "Mon Profil Client - Maison Zellige";
 }
 
 <div class="container py-5">
@@ -8,14 +8,14 @@
         <div class="col-lg-10">
 
             <!-- En-tête Profil -->
-            <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom">
+            <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-3 border-bottom gap-2">
                 <div>
-                    <h2 class="fw-bold mb-1" style="color: var(--primary-color);">✦ Mon Profil Client</h2>
+                    <h2 class="fw-bold mb-1 text-primary font-serif">Mon Profil Client</h2>
                     <p class="text-muted mb-0">Consultez et mettez à jour vos coordonnées personnelles et vos identifiants.</p>
                 </div>
                 <div>
-                    <span class="badge rounded-pill px-3 py-2" style="background-color: var(--accent-color); font-size: 0.9rem;">
-                        ✦ Client Privilège Prestige
+                    <span class="badge badge-gold rounded-pill px-3 py-2" style="font-size: 0.9rem;">
+                        <i data-lucide="award" class="lucide-icon me-1"></i> Client Privilège · Maison Zellige
                     </span>
                 </div>
             </div>
@@ -23,7 +23,7 @@
             @if (TempData["Success"] != null)
             {
                 <div class="alert alert-success alert-dismissible fade show mb-4 border-0 shadow-sm" role="alert">
-                    <i class="bi bi-check-circle-fill me-2"></i> @TempData["Success"]
+                    <i data-lucide="check-circle-2" class="lucide-icon me-2"></i> @TempData["Success"]
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
             }
@@ -37,8 +37,8 @@
                     <div class="col-md-7">
                         <div class="card border-0 shadow-sm rounded-4 h-100">
                             <div class="card-header bg-white border-bottom py-3">
-                                <h5 class="mb-0 fw-bold" style="color: var(--primary-color);">
-                                    <i class="bi bi-person-lines-fill me-2 text-warning"></i> Coordonnées &amp; Informations
+                                <h5 class="mb-0 fw-bold text-primary">
+                                    <i data-lucide="user-round" class="lucide-icon me-2 text-accent"></i> Coordonnées &amp; Informations
                                 </h5>
                             </div>
                             <div class="card-body p-4">
@@ -63,7 +63,7 @@
 
                                     <div class="col-md-6">
                                         <label asp-for="Telephone" class="form-label fw-semibold"></label>
-                                        <input asp-for="Telephone" class="form-control" placeholder="+33 6 00 00 00 00" />
+                                        <input asp-for="Telephone" class="form-control" placeholder="+212 6 00 00 00 00" />
                                         <span asp-validation-for="Telephone" class="text-danger small"></span>
                                     </div>
 
@@ -86,8 +86,8 @@
                     <div class="col-md-5">
                         <div class="card border-0 shadow-sm rounded-4 h-100">
                             <div class="card-header bg-white border-bottom py-3">
-                                <h5 class="mb-0 fw-bold" style="color: var(--primary-color);">
-                                    <i class="bi bi-shield-lock-fill me-2 text-warning"></i> Sécurité du Compte
+                                <h5 class="mb-0 fw-bold text-primary">
+                                    <i data-lucide="shield-lock" class="lucide-icon me-2 text-accent"></i> Sécurité du Compte
                                 </h5>
                             </div>
                             <div class="card-body p-4">
@@ -119,8 +119,8 @@
                         <a asp-controller="Reservations" asp-action="MesReservations" class="btn btn-outline-secondary px-4 me-2">
                             Voir mes réservations
                         </a>
-                        <button type="submit" class="btn btn-primary px-5 py-2 fw-semibold" style="background-color: var(--accent-color); border-color: var(--accent-color); color: white;">
-                            <i class="bi bi-check-lg me-1"></i> Enregistrer les modifications
+                        <button type="submit" class="btn btn-gold px-5 py-2 fw-semibold">
+                            <i data-lucide="check" class="lucide-icon me-1"></i> Enregistrer les modifications
                         </button>
                     </div>
                 </div>

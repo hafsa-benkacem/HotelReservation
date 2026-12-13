@@ -25,7 +25,7 @@ public class ExcelExportService : IExcelExportService
         var headerRange = ws.Range(1, 1, 1, 5);
         headerRange.Style.Font.Bold = true;
         headerRange.Style.Font.FontColor = XLColor.White;
-        headerRange.Style.Fill.BackgroundColor = XLColor.FromArgb(27, 42, 65); // Bleu Nuit #1B2A41
+        headerRange.Style.Fill.BackgroundColor = XLColor.FromArgb(15, 41, 34); // Émeraude Profond #0F2922
         headerRange.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
 
         int row = 2;
@@ -40,7 +40,7 @@ public class ExcelExportService : IExcelExportService
             // Alternance légère de couleurs
             if (row % 2 == 1)
             {
-                ws.Range(row, 1, row, 5).Style.Fill.BackgroundColor = XLColor.FromArgb(247, 244, 238); // Crème #F7F4EE
+                ws.Range(row, 1, row, 5).Style.Fill.BackgroundColor = XLColor.FromArgb(246, 244, 239); // Albâtre #F6F4EF
             }
 
             row++;
@@ -75,7 +75,7 @@ public class ExcelExportService : IExcelExportService
         var headerRange = ws.Range(1, 1, 1, 12);
         headerRange.Style.Font.Bold = true;
         headerRange.Style.Font.FontColor = XLColor.White;
-        headerRange.Style.Fill.BackgroundColor = XLColor.FromArgb(27, 42, 65); // #1B2A41
+        headerRange.Style.Fill.BackgroundColor = XLColor.FromArgb(15, 41, 34); // Émeraude Profond #0F2922
         headerRange.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
 
         int row = 2;
@@ -90,16 +90,16 @@ public class ExcelExportService : IExcelExportService
             ws.Cell(row, 7).Value = r.DateArrivee.ToString("dd/MM/yyyy");
             ws.Cell(row, 8).Value = r.DateDepart.ToString("dd/MM/yyyy");
             ws.Cell(row, 9).Value = r.MontantTotal;
-            ws.Cell(row, 9).Style.NumberFormat.Format = "#,##0.00 €";
+            ws.Cell(row, 9).Style.NumberFormat.Format = "#,##0.00 \"DH\"";
             ws.Cell(row, 10).Value = r.TotalPaye();
-            ws.Cell(row, 10).Style.NumberFormat.Format = "#,##0.00 €";
+            ws.Cell(row, 10).Style.NumberFormat.Format = "#,##0.00 \"DH\"";
             ws.Cell(row, 11).Value = r.ResteAPayer();
-            ws.Cell(row, 11).Style.NumberFormat.Format = "#,##0.00 €";
+            ws.Cell(row, 11).Style.NumberFormat.Format = "#,##0.00 \"DH\"";
             ws.Cell(row, 12).Value = r.Statut.ToString();
 
             if (row % 2 == 1)
             {
-                ws.Range(row, 1, row, 12).Style.Fill.BackgroundColor = XLColor.FromArgb(247, 244, 238);
+                ws.Range(row, 1, row, 12).Style.Fill.BackgroundColor = XLColor.FromArgb(246, 244, 239);
             }
 
             row++;

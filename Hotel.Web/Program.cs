@@ -36,6 +36,7 @@ builder.Services.AddScoped<IPdfService, PdfService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IExcelExportService, ExcelExportService>();
 builder.Services.AddScoped<IAlerteService, AlerteService>();
+builder.Services.AddScoped<IAuditService, AuditService>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -53,6 +54,7 @@ using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     var context = services.GetRequiredService<HotelDbContext>();
+    await context.Database.MigrateAsync();
     var userManager = services.GetRequiredService<UserManager<AppUser>>();
     var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
     await DbInitializer.SeedAsync(context, userManager, roleManager);

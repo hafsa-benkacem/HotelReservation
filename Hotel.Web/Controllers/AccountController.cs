@@ -1,4 +1,5 @@
 using Hotel.Core;
+using Hotel.Core.Interfaces;
 using Hotel.Data;
 using Hotel.Web.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -13,17 +14,23 @@ public class AccountController : Controller
     private readonly UserManager<AppUser> _userManager;
     private readonly SignInManager<AppUser> _signInManager;
     private readonly HotelDbContext _context;
+    private readonly IEmailService _emailService;
+    private readonly IAuditService _auditService;
     private readonly ILogger<AccountController> _logger;
 
     public AccountController(
         UserManager<AppUser> userManager,
         SignInManager<AppUser> signInManager,
         HotelDbContext context,
+        IEmailService emailService,
+        IAuditService auditService,
         ILogger<AccountController> logger)
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _context = context;
+        _emailService = emailService;
+        _auditService = auditService;
         _logger = logger;
     }
 
@@ -88,8 +95,22 @@ public class AccountController : Controller
             await _context.SaveChangesAsync();
 
             _logger.LogInformation("Nouveau client créé : {Email} (UserId: {UserId})", user.Email, user.Id);
+            await _auditService.EnregistrerAsync(user.Email ?? "", "Client", "Inscription", "Client", client.Id.ToString(), $"Nouveau compte client : {client.Prenom} {client.Nom}");
+
+            try
+            {
+                await _emailService.EnvoyerBienvenueClientAsync(client);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Impossible d'envoyer l'e-mail de bienvenue à {Email}", client.Email);
+            }
 
             await _signInManager.SignInAsync(user, isPersistent: false);
+            if (string.IsNullOrEmpty(returnUrl))
+            {
+                return RedirectToAction("MesReservations", "Reservations");
+            }
             return RedirectToLocal(returnUrl);
         }
 
@@ -144,6 +165,10 @@ public class AccountController : Controller
         if (result.Succeeded)
         {
             _logger.LogInformation("Connexion réussie pour l'utilisateur {Email}", model.Email);
+            if (string.IsNullOrEmpty(returnUrl))
+            {
+                return RedirectToAction("MesReservations", "Reservations");
+            }
             return RedirectToLocal(returnUrl);
         }
 

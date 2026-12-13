@@ -1,28 +1,38 @@
 @model Hotel.Core.Reservation
 @{
     ViewData["Title"] = $"Détail de Réservation #{Model.Reference.ToString()[..8]}";
+    var hebergement = Model.MontantHebergement > 0
+        ? Model.MontantHebergement
+        : Model.MontantTotal - Model.TotalPrestations() + Model.MontantRemise;
 }
 
 <div class="container py-5">
     <div class="row justify-content-center">
-        <div class="col-lg-8">
+        <div class="col-lg-9">
             @if (TempData["Success"] != null)
             {
                 <div class="alert alert-success d-flex align-items-center mb-4 shadow-sm" role="alert">
-                    <i class="bi bi-check-circle-fill fs-4 me-3"></i>
+                    <i data-lucide="check-circle-2" class="lucide-lg me-3"></i>
                     <div>
                         <strong>Confirmation enregistrée !</strong> @TempData["Success"]
                     </div>
                 </div>
             }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger d-flex align-items-center mb-4 shadow-sm" role="alert">
+                    <i data-lucide="alert-triangle" class="lucide-lg me-3"></i>
+                    <div>@TempData["Error"]</div>
+                </div>
+            }
 
-            <div class="luxury-card shadow-lg">
+            <div class="luxury-card shadow-lg mb-4">
                 <div class="card-gold-bar"></div>
                 <div class="p-4 p-md-5">
                     <div class="d-flex flex-wrap justify-content-between align-items-center pb-3 border-bottom mb-4 gap-2">
                         <div>
-                            <span class="text-uppercase text-muted small fw-bold">Bon de réservation</span>
-                            <h1 class="h3 font-serif fw-bold mb-0">Séjour au Grand Hôtel</h1>
+                            <span class="text-uppercase text-muted small fw-bold">Bon de réservation &amp; Folio</span>
+                            <h1 class="h3 font-serif fw-bold mb-0">Séjour à Maison Zellige</h1>
                             <div class="font-monospace text-muted small mt-1">
                                 Réf : <strong>@Model.Reference</strong>
                             </div>
@@ -33,17 +43,22 @@
                             {
                                 case Hotel.Core.StatutReservation.Confirmee:
                                     <span class="badge badge-status-disponible px-3 py-2 fs-6">
-                                        <i class="bi bi-check2-circle me-1"></i> Confirmée
+                                        <i data-lucide="check-circle-2" class="lucide-icon me-1"></i> Confirmée
+                                    </span>
+                                    break;
+                                case Hotel.Core.StatutReservation.EnSejour:
+                                    <span class="badge badge-gold px-3 py-2 fs-6">
+                                        <i data-lucide="key-round" class="lucide-icon me-1"></i> En séjour (Check-in)
                                     </span>
                                     break;
                                 case Hotel.Core.StatutReservation.EnAttente:
                                     <span class="badge badge-status-attente px-3 py-2 fs-6">
-                                        <i class="bi bi-hourglass-split me-1"></i> En attente
+                                        <i data-lucide="clock" class="lucide-icon me-1"></i> En attente
                                     </span>
                                     break;
                                 case Hotel.Core.StatutReservation.Annulee:
                                     <span class="badge badge-status-annulee px-3 py-2 fs-6">
-                                        <i class="bi bi-x-circle me-1"></i> Annulée
+                                        <i data-lucide="x-circle" class="lucide-icon me-1"></i> Annulée
                                     </span>
                                     break;
                                 default:
@@ -66,7 +81,7 @@
                                     (Étage @(Model.Chambre?.Etage ?? 0))
                                 </div>
                                 <div class="text-muted small mt-1">
-                                    <i class="bi bi-people me-1"></i> Capacité : @Model.NbPersonnes personne(s)
+                                    <i data-lucide="users" class="lucide-icon me-1"></i> Capacité : @Model.NbPersonnes personne(s)
                                 </div>
                             </div>
                         </div>
@@ -75,11 +90,11 @@
                             <div class="p-3 bg-light rounded-3 h-100">
                                 <h6 class="text-primary fw-bold mb-2">Dates du séjour</h6>
                                 <div>
-                                    <i class="bi bi-arrow-right-circle text-success me-1"></i>
+                                    <i data-lucide="log-in" class="lucide-icon text-success me-1"></i>
                                     Arrivée : <strong>@Model.DateArrivee.ToString("dd/MM/yyyy")</strong> (dès 15h)
                                 </div>
                                 <div class="mt-1">
-                                    <i class="bi bi-arrow-left-circle text-danger me-1"></i>
+                                    <i data-lucide="log-out" class="lucide-icon text-danger me-1"></i>
                                     Départ : <strong>@Model.DateDepart.ToString("dd/MM/yyyy")</strong> (jusqu'à 12h)
                                 </div>
                                 <div class="text-muted small mt-1">
@@ -89,19 +104,40 @@
                         </div>
                     </div>
 
-                    <!-- Client & Tarification -->
+                    <!-- Détail Folio : Hébergement, Remise & Prestations -->
                     <div class="card p-3 border rounded-3 mb-4">
-                        <div class="row align-items-center gy-2">
+                        <h6 class="fw-bold text-primary mb-2">Détail du Folio</h6>
+                        <div class="d-flex justify-content-between small py-1 border-bottom">
+                            <span>Hébergement (@((Model.DateDepart - Model.DateArrivee).Days) nuits)</span>
+                            <strong>@hebergement.ToString("N2") DH</strong>
+                        </div>
+                        @if (Model.MontantRemise > 0)
+                        {
+                            <div class="d-flex justify-content-between small py-1 border-bottom text-success">
+                                <span>Remise Code Promo (@(Model.CodePromo?.Code ?? ""))</span>
+                                <strong>-@Model.MontantRemise.ToString("N2") DH</strong>
+                            </div>
+                        }
+                        @foreach (var extra in Model.Prestations)
+                        {
+                            <div class="d-flex justify-content-between small py-1 border-bottom">
+                                <span>Extra · @extra.LibelleSnapshot (×@extra.Quantite)</span>
+                                <strong>@extra.SousTotal.ToString("N2") DH</strong>
+                            </div>
+                        }
+
+                        <div class="row align-items-center gy-2 pt-3">
                             <div class="col-sm-6">
                                 <div class="text-muted small">Titulaire de la réservation</div>
                                 <div class="fw-bold">@Model.Client?.Prenom @Model.Client?.Nom</div>
                                 <div class="text-muted small">@Model.Client?.Email</div>
                             </div>
                             <div class="col-sm-6 text-sm-end">
-                                <div class="text-muted small">Montant total</div>
-                                <div class="fs-3 fw-bold text-primary font-serif">@Model.MontantTotal.ToString("N2") €</div>
+                                <div class="text-muted small">Montant total (hors taxe de séjour sur facture)</div>
+                                <div class="fs-3 fw-bold text-primary font-serif">@Model.MontantTotal.ToString("N2") DH</div>
                                 <div class="text-muted small">
-                                    Reste à payer : <strong>@Model.ResteAPayer().ToString("N2") €</strong>
+                                    Payé : <strong class="text-success">@Model.TotalPaye().ToString("N2") DH</strong> ·
+                                    Reste à payer : <strong>@Model.ResteAPayer().ToString("N2") DH</strong>
                                 </div>
                             </div>
                         </div>
@@ -110,34 +146,81 @@
                     <!-- Actions -->
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-3 border-top">
                         <a asp-action="MesReservations" class="btn btn-outline-secondary">
-                            <i class="bi bi-arrow-left me-1"></i> Mes réservations
+                            <i data-lucide="arrow-left" class="lucide-icon me-1"></i> Mes réservations
                         </a>
 
                         <div class="d-flex gap-2 flex-wrap">
                             @if (Model.ResteAPayer() > 0 && Model.Statut != Hotel.Core.StatutReservation.Annulee)
                             {
                                 <a asp-action="Payer" asp-route-reference="@Model.Reference" class="btn btn-gold shadow-sm">
-                                    <i class="bi bi-credit-card me-1"></i> Régler le solde en ligne (@Model.ResteAPayer().ToString("N2") €)
+                                    <i data-lucide="credit-card" class="lucide-icon me-1"></i> Régler le solde (@Model.ResteAPayer().ToString("N2") DH)
                                 </a>
                             }
-                            @if (Model.Statut != Hotel.Core.StatutReservation.Annulee && Model.DateArrivee > DateTime.Today)
+                            @if (Model.Statut != Hotel.Core.StatutReservation.Annulee && Model.Statut != Hotel.Core.StatutReservation.Terminee && Model.Statut != Hotel.Core.StatutReservation.EnSejour && Model.DateArrivee > DateTime.Today)
                             {
                                 <form asp-action="Annuler" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Êtes-vous sûr de vouloir annuler cette réservation ?');">
                                     <button type="submit" class="btn btn-outline-danger">
-                                        <i class="bi bi-x-circle me-1"></i> Annuler le séjour
+                                        <i data-lucide="x-circle" class="lucide-icon me-1"></i> Annuler le séjour
                                     </button>
                                 </form>
                             }
                             <a asp-action="TelechargerBonPdf" asp-route-reference="@Model.Reference" class="btn btn-outline-primary">
-                                <i class="bi bi-file-earmark-pdf me-1"></i> Télécharger le bon PDF
+                                <i data-lucide="qr-code" class="lucide-icon me-1"></i> Bon PDF
                             </a>
-                            <button onclick="window.print();" class="btn btn-outline-secondary">
-                                <i class="bi bi-printer me-1"></i> Imprimer
-                            </button>
+                            <a asp-action="TelechargerFacturePdf" asp-route-reference="@Model.Reference" class="btn btn-emerald">
+                                <i data-lucide="receipt" class="lucide-icon me-1"></i> Facture PDF (TVA)
+                            </a>
                         </div>
                     </div>
                 </div>
             </div>
+
+            <!-- Avis Client Vérifié (uniquement après séjour terminé) -->
+            @if (Model.Statut == Hotel.Core.StatutReservation.Terminee)
+            {
+                <div class="luxury-card shadow-sm p-4">
+                    @if (Model.Avis == null)
+                    {
+                        <h4 class="h5 font-serif fw-bold text-primary mb-1">
+                            <i data-lucide="star" class="lucide-icon text-accent me-1"></i> Partagez votre expérience à Maison Zellige
+                        </h4>
+                        <p class="text-muted small mb-3">Votre séjour est terminé : votre avis certifié aide nos futurs voyageurs.</p>
+                        <form asp-action="LaisserAvis" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="reference" value="@Model.Reference" />
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold">Note globale</label>
+                                    <select name="note" class="form-select">
+                                        <option value="5" selected>★★★★★ — Exceptionnel (5/5)</option>
+                                        <option value="4">★★★★☆ — Très bien (4/5)</option>
+                                        <option value="3">★★★☆☆ — Correct (3/5)</option>
+                                        <option value="2">★★☆☆☆ — Moyen (2/5)</option>
+                                        <option value="1">★☆☆☆☆ — Décevant (1/5)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-8">
+                                    <label class="form-label small fw-bold">Votre commentaire</label>
+                                    <textarea name="commentaire" rows="2" class="form-control" placeholder="Accueil, suite, spa, gastronomie..." required></textarea>
+                                </div>
+                            </div>
+                            <div class="text-end mt-3">
+                                <button type="submit" class="btn btn-gold">
+                                    <i data-lucide="send" class="lucide-icon me-1"></i> Publier mon avis vérifié
+                                </button>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="font-serif fw-bold text-primary mb-0">Votre avis vérifié</h5>
+                            <span class="badge badge-gold">@Model.Avis.Note / 5 ★</span>
+                        </div>
+                        <p class="text-muted fst-italic mb-0">« @Model.Avis.Commentaire »</p>
+                    }
+                </div>
+            }
         </div>
     </div>
 </div>

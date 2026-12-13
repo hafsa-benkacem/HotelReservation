@@ -3,22 +3,22 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:controls="clr-namespace:Hotel.Admin.Controls"
         mc:Ignorable="d"
-        Title="Grand Hôtel - Connexion Back-office"
-        Height="540" Width="460"
+        Title="Maison Zellige · Hôtel &amp; Spa - Connexion Back-office"
+        Height="620" Width="480"
         WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize"
-        Background="{StaticResource BackgroundBrush}">
+        Background="{StaticResource PrimaryDarkBrush}">
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
     </Window.Resources>
 
     <Grid>
-        <!-- Fond avec carte centrale -->
-        <Border Margin="30" CornerRadius="16" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+        <Border Margin="24" CornerRadius="18" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1">
             <Border.Effect>
-                <DropShadowEffect BlurRadius="25" Color="#1B2A41" Opacity="0.15" ShadowDepth="4"/>
+                <DropShadowEffect BlurRadius="30" Color="#000000" Opacity="0.35" ShadowDepth="6"/>
             </Border.Effect>
 
             <Grid>
@@ -27,53 +27,83 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <!-- En-tête Bleu Nuit & Doré -->
-                <Border Grid.Row="0" CornerRadius="15,15,0,0" Background="{StaticResource PrimaryBrush}" Padding="25,20">
+                <!-- En-tête Émeraude Profond -->
+                <Border Grid.Row="0" CornerRadius="17,17,0,0" Padding="28,24">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#0A1D17" Offset="0"/>
+                            <GradientStop Color="#183D33" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
                     <StackPanel HorizontalAlignment="Center">
-                        <TextBlock Text="✦ GRAND HÔTEL ✦" Foreground="{StaticResource AccentBrush}" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" Margin="0,0,0,5"/>
-                        <TextBlock Text="Espace Back-office" Foreground="White" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                        <TextBlock Text="Accès réservé au personnel administratif" Foreground="{StaticResource MutedBrush}" FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                        <Border Background="#26D4AF6A" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1" CornerRadius="14" Padding="12,5" HorizontalAlignment="Center" Margin="0,0,0,12">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:LucideIcon Icon="{StaticResource IconZelligeLogo}" IconBrush="{StaticResource AccentBrush}" Size="14" Margin="0,0,7,0"/>
+                                <TextBlock Text="MAISON ZELLIGE · HÔTEL &amp; SPA" Foreground="{StaticResource AccentBrush}" FontWeight="Bold" FontSize="11.5" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="Portail Back-Office" Foreground="White" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Espace Administration &amp; Réception" Foreground="#CBD5D1" FontSize="12" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Formulaire -->
-                <StackPanel Grid.Row="1" Margin="30,25" VerticalAlignment="Center">
+                <StackPanel Grid.Row="1" Margin="32,24" VerticalAlignment="Center">
 
-                    <!-- Message d'erreur -->
-                    <Border x:Name="ErrorBorder" Background="#FDEDEC" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,15"
+                    <!-- Message d'erreur stylisé -->
+                    <Border x:Name="ErrorBorder" Background="{StaticResource DangerBgBrush}" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="0,0,0,16"
                             Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerBrush}" FontSize="12" TextWrapping="Wrap"/>
+                        <StackPanel Orientation="Horizontal">
+                            <controls:LucideIcon Icon="{StaticResource IconAlertTriangle}" IconBrush="{StaticResource DangerBrush}" Size="15" Margin="0,0,8,0"/>
+                            <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerBrush}" FontSize="12" TextWrapping="Wrap" MaxWidth="320" VerticalAlignment="Center"/>
+                        </StackPanel>
                     </Border>
 
                     <!-- Champ Email -->
-                    <TextBlock Text="ADRESSE E-MAIL" FontSize="11" FontWeight="Bold" Foreground="{StaticResource PrimaryLightBrush}" Margin="0,0,0,5"/>
-                    <TextBox Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}"
-                             Padding="10,8" FontSize="13" Background="#FAFAFA" BorderBrush="{StaticResource BorderBrush}" Margin="0,0,0,15"/>
+                    <TextBlock Text="ADRESSE E-MAIL PROFESSIONNELLE" FontSize="11" FontWeight="Bold" Foreground="{StaticResource PrimaryLightBrush}" Margin="0,0,0,6"/>
+                    <TextBox x:Name="TxtEmail" Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,16"/>
 
                     <!-- Champ Mot de passe -->
-                    <TextBlock Text="MOT DE PASSE" FontSize="11" FontWeight="Bold" Foreground="{StaticResource PrimaryLightBrush}" Margin="0,0,0,5"/>
-                    <PasswordBox x:Name="TxtPassword" PasswordChanged="TxtPassword_PasswordChanged"
-                                 Padding="10,8" FontSize="13" Background="#FAFAFA" BorderBrush="{StaticResource BorderBrush}" Margin="0,0,0,20"/>
+                    <TextBlock Text="MOT DE PASSE" FontSize="11" FontWeight="Bold" Foreground="{StaticResource PrimaryLightBrush}" Margin="0,0,0,6"/>
+                    <Border Background="{StaticResource SurfaceAltBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,4" MinHeight="36" Margin="0,0,0,20">
+                        <PasswordBox x:Name="TxtPassword" PasswordChanged="TxtPassword_PasswordChanged"
+                                     VerticalContentAlignment="Center" FontSize="13" Background="Transparent" BorderThickness="0"/>
+                    </Border>
 
-                    <!-- Bouton Connexion Doré -->
-                    <Button Content="SE CONNECTER"
+                    <!-- Bouton Connexion Laiton Champagne -->
+                    <Button Content="SE CONNECTER AU BACK-OFFICE"
                             Command="{Binding LoginCommand}"
-                            Background="{StaticResource AccentBrush}"
-                            Foreground="White"
-                            FontWeight="Bold"
-                            FontSize="13"
-                            Padding="0,12"
-                            Cursor="Hand"
-                            BorderThickness="0">
-                        <Button.Resources>
-                            <Style TargetType="Border">
-                                <Setter Property="CornerRadius" Value="8"/>
-                            </Style>
-                        </Button.Resources>
-                    </Button>
+                            Style="{StaticResource PrimaryGoldButtonStyle}"
+                            Height="44" FontSize="13" FontWeight="Bold"/>
 
-                    <TextBlock Text="Compte admin par défaut : admin@hotel.com / Admin123$"
-                               FontSize="10" Foreground="{StaticResource MutedBrush}" TextAlignment="Center" Margin="0,18,0,0"/>
+                    <!-- Accès rapide démo Admin / Employé -->
+                    <Border Background="{StaticResource SurfaceAltBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,20,0,0">
+                        <StackPanel>
+                            <TextBlock Text="ACCÈS RAPIDE (COMPTES DE DÉMONSTRATION)" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0" Click="BtnFillAdmin_Click"
+                                        Style="{StaticResource SecondaryEmeraldButtonStyle}" Height="34" FontSize="11.5">
+                                    <StackPanel Orientation="Horizontal">
+                                        <controls:LucideIcon Icon="{StaticResource IconShieldCheck}" Size="13" Margin="0,0,6,0"/>
+                                        <TextBlock Text="Administrateur" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Grid.Column="2" Click="BtnFillEmploye_Click"
+                                        Style="{StaticResource OutlineButtonStyle}" Height="34" FontSize="11.5">
+                                    <StackPanel Orientation="Horizontal">
+                                        <controls:LucideIcon Icon="{StaticResource IconConciergeBell}" Size="13" Margin="0,0,6,0"/>
+                                        <TextBlock Text="Réception" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
             </Grid>
         </Border>
