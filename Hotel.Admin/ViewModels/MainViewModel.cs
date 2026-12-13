@@ -186,6 +186,18 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private int _nouveauTypeChambreId;
 
+    [ObservableProperty]
+    private string _sortChambre = "Numéro (A→Z)";
+
+    [ObservableProperty]
+    private int _chambresPage = 1;
+
+    [ObservableProperty]
+    private int _chambresTotalPages = 1;
+
+    [ObservableProperty]
+    private string _chambresPageLabel = "Page 1 / 1";
+
     // ==========================================
     // 3. GESTION DES RÉSERVATIONS & PAIEMENTS (BO-06 / BO-07)
     // ==========================================
@@ -218,6 +230,18 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private string _filterStatutReservation = "Toutes";
+
+    [ObservableProperty]
+    private string _sortReservation = "Création (récente)";
+
+    [ObservableProperty]
+    private int _reservationsPage = 1;
+
+    [ObservableProperty]
+    private int _reservationsTotalPages = 1;
+
+    [ObservableProperty]
+    private string _reservationsPageLabel = "Page 1 / 1";
 
     [ObservableProperty]
     private decimal _montantPaiement;
@@ -280,6 +304,18 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _nouveauClientPieceIdentite = string.Empty;
 
+    [ObservableProperty]
+    private string _sortClient = "Inscription (récente)";
+
+    [ObservableProperty]
+    private int _clientsPage = 1;
+
+    [ObservableProperty]
+    private int _clientsTotalPages = 1;
+
+    [ObservableProperty]
+    private string _clientsPageLabel = "Page 1 / 1";
+
     // ==========================================
     // 5. GESTION DES EMPLOYÉS (BO-02 - Admin)
     // ==========================================
@@ -333,6 +369,28 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private decimal _nouveauPrixNuit = 850m;
+
+    // Gestion Types de Chambres & Images
+    [ObservableProperty]
+    private TypeChambre? _selectedTypeChambre;
+
+    [ObservableProperty]
+    private string _editTypeLibelle = string.Empty;
+
+    [ObservableProperty]
+    private int _editTypeCapacite = 2;
+
+    [ObservableProperty]
+    private string _editTypeDescription = string.Empty;
+
+    [ObservableProperty]
+    private ObservableCollection<ImageChambre> _selectedTypeImages = new();
+
+    [ObservableProperty]
+    private string _nouvelleImageChemin = string.Empty;
+
+    [ObservableProperty]
+    private bool _nouvelleImagePrincipale;
 
     // ==========================================
     // 8. CONFIGURATION SMTP & ARCHIVE E-MAILS (Admin)
@@ -393,6 +451,18 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private string _filterAuditAction = "Toutes";
+
+    [ObservableProperty]
+    private string _sortAudit = "Plus récent";
+
+    [ObservableProperty]
+    private int _auditPage = 1;
+
+    [ObservableProperty]
+    private int _auditTotalPages = 1;
+
+    [ObservableProperty]
+    private string _auditPageLabel = "Page 1 / 1";
 
     public event Action? LogoutRequested;
 
@@ -678,23 +748,56 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
+    private const int PageSize = 12;
+
+    private static List<T> Paginate<T>(IReadOnlyList<T> items, ref int page, int pageSize, out int totalPages, out string label, string unit)
+    {
+        totalPages = Math.Max(1, (int)Math.Ceiling(items.Count / (double)pageSize));
+        if (page < 1) page = 1;
+        if (page > totalPages) page = totalPages;
+        label = $"Page {page} / {totalPages} · {items.Count} {unit}";
+        return items.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+    }
+
     // ==========================================
     // MÉTHODES CHAMBRES & HOUSEKEEPING (BO-05)
     // ==========================================
-    partial void OnSearchChambreQueryChanged(string value) => _ = ChargerChambresAsync();
-    partial void OnFilterStatutChambreChanged(string value) => _ = ChargerChambresAsync();
-    partial void OnFilterPropreteChambreChanged(string value) => _ = ChargerChambresAsync();
+    partial void OnSearchChambreQueryChanged(string value) { ChambresPage = 1; _ = ChargerChambresAsync(); }
+    partial void OnFilterStatutChambreChanged(string value) { ChambresPage = 1; _ = ChargerChambresAsync(); }
+    partial void OnFilterPropreteChambreChanged(string value) { ChambresPage = 1; _ = ChargerChambresAsync(); }
+    partial void OnSortChambreChanged(string value) { ChambresPage = 1; _ = ChargerChambresAsync(); }
+
+    [RelayCommand]
+    public void ChambresPrevPage() { if (ChambresPage > 1) { ChambresPage--; _ = ChargerChambresAsync(); } }
+
+    [RelayCommand]
+    public void ChambresNextPage() { if (ChambresPage < ChambresTotalPages) { ChambresPage++; _ = ChargerChambresAsync(); } }
 
     [RelayCommand]
     public async Task ChargerChambresAsync()
     {
         try
         {
-            var types = await _context.TypesChambres.AsNoTracking().OrderBy(t => t.Capacite).ToListAsync();
+            var prevTypeId = SelectedTypeChambre?.Id;
+            var types = await _context.TypesChambres
+                .AsNoTracking()
+                .Include(t => t.Images)
+                .Include(t => t.Chambres)
+                .OrderBy(t => t.Capacite)
+                .ThenBy(t => t.Libelle)
+                .ToListAsync();
             TypesChambres = new ObservableCollection<TypeChambre>(types);
             if (types.Any() && NouveauTypeChambreId == 0)
             {
                 NouveauTypeChambreId = types.First().Id;
+            }
+            if (prevTypeId.HasValue)
+            {
+                SelectedTypeChambre = types.FirstOrDefault(t => t.Id == prevTypeId.Value);
+            }
+            else if (SelectedTypeChambre == null && types.Any())
+            {
+                SelectedTypeChambre = types.First();
             }
 
             var query = _context.Chambres
@@ -720,8 +823,22 @@ public partial class MainViewModel : ObservableObject
                 query = query.Where(c => c.Proprete == proprete);
             }
 
-            var items = await query.OrderBy(c => c.Numero).ToListAsync();
-            Chambres = new ObservableCollection<Chambre>(items);
+            query = SortChambre switch
+            {
+                "Numéro (Z→A)" => query.OrderByDescending(c => c.Numero),
+                "Étage (croissant)" => query.OrderBy(c => c.Etage).ThenBy(c => c.Numero),
+                "Catégorie" => query.OrderBy(c => c.TypeChambre!.Libelle).ThenBy(c => c.Numero),
+                "Statut" => query.OrderBy(c => c.Statut).ThenBy(c => c.Numero),
+                _ => query.OrderBy(c => c.Numero)
+            };
+
+            var all = await query.ToListAsync();
+            var page = ChambresPage;
+            var paged = Paginate(all, ref page, PageSize, out var totalPages, out var label, "chambre(s)");
+            ChambresPage = page;
+            ChambresTotalPages = totalPages;
+            ChambresPageLabel = label;
+            Chambres = new ObservableCollection<Chambre>(paged);
         }
         catch (Exception ex)
         {
@@ -868,8 +985,6 @@ public partial class MainViewModel : ObservableObject
     // ==========================================
     // MÉTHODES RÉSERVATIONS & PAIEMENTS (BO-06 / BO-07)
     // ==========================================
-    partial void OnFilterStatutReservationChanged(string value) => _ = ChargerReservationsAsync();
-
     partial void OnSelectedReservationChanged(ReservationListItem? value)
     {
         HasSelectedReservation = value != null;
@@ -889,6 +1004,16 @@ public partial class MainViewModel : ObservableObject
             SelectedReservationPrestations = new ObservableCollection<ReservationPrestation>();
         }
     }
+
+    partial void OnSearchReservationQueryChanged(string value) { ReservationsPage = 1; _ = ChargerReservationsAsync(); }
+    partial void OnFilterStatutReservationChanged(string value) { ReservationsPage = 1; _ = ChargerReservationsAsync(); }
+    partial void OnSortReservationChanged(string value) { ReservationsPage = 1; _ = ChargerReservationsAsync(); }
+
+    [RelayCommand]
+    public void ReservationsPrevPage() { if (ReservationsPage > 1) { ReservationsPage--; _ = ChargerReservationsAsync(); } }
+
+    [RelayCommand]
+    public void ReservationsNextPage() { if (ReservationsPage < ReservationsTotalPages) { ReservationsPage++; _ = ChargerReservationsAsync(); } }
 
     [RelayCommand]
     public async Task ChargerReservationsAsync()
@@ -926,14 +1051,29 @@ public partial class MainViewModel : ObservableObject
                 query = query.Where(r => r.Statut == statut);
             }
 
+            query = SortReservation switch
+            {
+                "Arrivée (récente)" => query.OrderByDescending(r => r.DateArrivee),
+                "Arrivée (ancienne)" => query.OrderBy(r => r.DateArrivee),
+                "Montant (décroissant)" => query.OrderByDescending(r => r.MontantTotal),
+                "Montant (croissant)" => query.OrderBy(r => r.MontantTotal),
+                "Client (A→Z)" => query.OrderBy(r => r.Client!.Nom).ThenBy(r => r.Client!.Prenom),
+                _ => query.OrderByDescending(r => r.DateCreation)
+            };
+
             var prevSelectedId = SelectedReservation?.Id;
-            var items = await query.OrderByDescending(r => r.DateCreation).ToListAsync();
-            var rows = items.Select(r => new ReservationListItem { Reservation = r }).ToList();
-            Reservations = new ObservableCollection<ReservationListItem>(rows);
+            var allItems = await query.ToListAsync();
+            var allRows = allItems.Select(r => new ReservationListItem { Reservation = r }).ToList();
+            var page = ReservationsPage;
+            var pagedRows = Paginate(allRows, ref page, PageSize, out var totalPages, out var label, "réservation(s)");
+            ReservationsPage = page;
+            ReservationsTotalPages = totalPages;
+            ReservationsPageLabel = label;
+            Reservations = new ObservableCollection<ReservationListItem>(pagedRows);
 
             if (prevSelectedId.HasValue)
             {
-                SelectedReservation = rows.FirstOrDefault(r => r.Id == prevSelectedId.Value);
+                SelectedReservation = pagedRows.FirstOrDefault(r => r.Id == prevSelectedId.Value);
             }
         }
         catch (Exception ex)
@@ -1467,17 +1607,18 @@ public partial class MainViewModel : ObservableObject
     // EXPORTS EXCEL & CSV (BO-09)
     // ==========================================
     [RelayCommand]
-    public void ExporterChambresExcel()
+    public async Task ExporterChambresExcelAsync()
     {
         try
         {
-            if (Chambres.Count == 0)
+            var allChambres = await _context.Chambres.AsNoTracking().Include(c => c.TypeChambre).OrderBy(c => c.Numero).ToListAsync();
+            if (allChambres.Count == 0)
             {
                 ShowToast("Export vide", "Aucune chambre à exporter.", ToastKind.Info);
                 return;
             }
 
-            var bytes = _excelExportService.ExporterChambresExcel(Chambres);
+            var bytes = _excelExportService.ExporterChambresExcel(allChambres);
             var sfd = new Microsoft.Win32.SaveFileDialog
             {
                 Filter = "Fichier Excel (*.xlsx)|*.xlsx",
@@ -1497,17 +1638,23 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    public void ExporterReservationsExcel()
+    public async Task ExporterReservationsExcelAsync()
     {
         try
         {
-            if (Reservations.Count == 0)
+            var allRes = await _context.Reservations.AsNoTracking()
+                .Include(r => r.Client)
+                .Include(r => r.Chambre).ThenInclude(c => c!.TypeChambre)
+                .Include(r => r.Paiements)
+                .OrderByDescending(r => r.DateCreation)
+                .ToListAsync();
+            if (allRes.Count == 0)
             {
                 ShowToast("Export vide", "Aucune réservation à exporter.", ToastKind.Info);
                 return;
             }
 
-            var bytes = _excelExportService.ExporterReservationsExcel(Reservations.Select(r => r.Reservation));
+            var bytes = _excelExportService.ExporterReservationsExcel(allRes);
             var sfd = new Microsoft.Win32.SaveFileDialog
             {
                 Filter = "Fichier Excel (*.xlsx)|*.xlsx",
@@ -1527,17 +1674,23 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    public void ExporterReservationsCsv()
+    public async Task ExporterReservationsCsvAsync()
     {
         try
         {
-            if (Reservations.Count == 0)
+            var allRes = await _context.Reservations.AsNoTracking()
+                .Include(r => r.Client)
+                .Include(r => r.Chambre).ThenInclude(c => c!.TypeChambre)
+                .Include(r => r.Paiements)
+                .OrderByDescending(r => r.DateCreation)
+                .ToListAsync();
+            if (allRes.Count == 0)
             {
                 ShowToast("Export vide", "Aucune réservation à exporter.", ToastKind.Info);
                 return;
             }
 
-            var bytes = _excelExportService.ExporterReservationsCsv(Reservations.Select(r => r.Reservation));
+            var bytes = _excelExportService.ExporterReservationsCsv(allRes);
             var sfd = new Microsoft.Win32.SaveFileDialog
             {
                 Filter = "Fichier CSV (*.csv)|*.csv",
@@ -1556,10 +1709,205 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
+    [RelayCommand]
+    public async Task ImporterChambresAsync()
+    {
+        try
+        {
+            var ofd = new Microsoft.Win32.OpenFileDialog
+            {
+                Filter = "Fichiers Excel ou CSV (*.xlsx;*.csv)|*.xlsx;*.csv",
+                Title = "Importer des chambres (Excel / CSV)"
+            };
+            if (ofd.ShowDialog() != true) return;
+
+            var rows = _excelExportService.ImporterChambres(ofd.FileName);
+            if (rows.Count == 0)
+            {
+                ShowToast("Import vide", "Aucune ligne valide détectée (colonnes attendues : Numéro, Étage, Catégorie, Statut).", ToastKind.Warning);
+                return;
+            }
+
+            var types = await _context.TypesChambres.ToListAsync();
+            var existingNums = (await _context.Chambres.Select(c => c.Numero).ToListAsync())
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            int importees = 0, ignorees = 0;
+            foreach (var r in rows)
+            {
+                if (existingNums.Contains(r.Numero))
+                {
+                    ignorees++;
+                    continue;
+                }
+
+                var type = types.FirstOrDefault(t => t.Libelle.Equals(r.Categorie, StringComparison.OrdinalIgnoreCase))
+                           ?? types.FirstOrDefault(t => t.Libelle.Contains(r.Categorie, StringComparison.OrdinalIgnoreCase));
+
+                if (type == null)
+                {
+                    type = new TypeChambre
+                    {
+                        Libelle = r.Categorie,
+                        Capacite = 2,
+                        Description = $"Catégorie {r.Categorie} importée."
+                    };
+                    _context.TypesChambres.Add(type);
+                    await _context.SaveChangesAsync();
+                    types.Add(type);
+                }
+
+                var statut = Enum.TryParse<StatutChambre>(r.Statut, true, out var st) ? st : StatutChambre.Disponible;
+                _context.Chambres.Add(new Chambre
+                {
+                    Numero = r.Numero,
+                    Etage = r.Etage,
+                    TypeChambreId = type.Id,
+                    Statut = statut,
+                    Proprete = StatutProprete.Propre
+                });
+                existingNums.Add(r.Numero);
+                importees++;
+            }
+
+            await _context.SaveChangesAsync();
+            await LogAuditAsync("Import Chambres", "Chambre", "-", $"{importees} importée(s), {ignorees} ignorée(s)");
+            await ChargerChambresAsync();
+            await ChargerTapeChartAsync();
+            await ChargerStatistiquesAsync();
+            ShowToast("Importation terminée", $"{importees} chambre(s) importée(s), {ignorees} doublon(s) ignoré(s).", ToastKind.Success);
+        }
+        catch (Exception ex)
+        {
+            ShowToast("Erreur Import Chambres", ex.Message, ToastKind.Error);
+        }
+    }
+
+    [RelayCommand]
+    public async Task ExporterClientsExcelAsync()
+    {
+        try
+        {
+            var allClients = await _context.Clients.AsNoTracking().Include(c => c.Reservations).OrderBy(c => c.Nom).ToListAsync();
+            if (allClients.Count == 0)
+            {
+                ShowToast("Export vide", "Aucun client à exporter.", ToastKind.Info);
+                return;
+            }
+            var bytes = _excelExportService.ExporterClientsExcel(allClients);
+            var sfd = new Microsoft.Win32.SaveFileDialog
+            {
+                Filter = "Classeur Excel (*.xlsx)|*.xlsx",
+                FileName = $"Clients_Hotel_{DateTime.Now:yyyyMMdd_HHmm}.xlsx"
+            };
+            if (sfd.ShowDialog() == true)
+            {
+                File.WriteAllBytes(sfd.FileName, bytes);
+                ShowToast("Export Excel réussi", "Liste des clients exportée.", ToastKind.Success, "Ouvrir", () => OuvrirFichier(sfd.FileName));
+            }
+        }
+        catch (Exception ex)
+        {
+            ShowToast("Erreur Export Clients", ex.Message, ToastKind.Error);
+        }
+    }
+
+    [RelayCommand]
+    public async Task ExporterClientsCsvAsync()
+    {
+        try
+        {
+            var allClients = await _context.Clients.AsNoTracking().OrderBy(c => c.Nom).ToListAsync();
+            if (allClients.Count == 0)
+            {
+                ShowToast("Export vide", "Aucun client à exporter.", ToastKind.Info);
+                return;
+            }
+            var bytes = _excelExportService.ExporterClientsCsv(allClients);
+            var sfd = new Microsoft.Win32.SaveFileDialog
+            {
+                Filter = "Fichier CSV (*.csv)|*.csv",
+                FileName = $"Clients_Hotel_{DateTime.Now:yyyyMMdd_HHmm}.csv"
+            };
+            if (sfd.ShowDialog() == true)
+            {
+                File.WriteAllBytes(sfd.FileName, bytes);
+                ShowToast("Export CSV réussi", "Fichier CSV clients généré.", ToastKind.Success, "Ouvrir", () => OuvrirFichier(sfd.FileName));
+            }
+        }
+        catch (Exception ex)
+        {
+            ShowToast("Erreur Export CSV", ex.Message, ToastKind.Error);
+        }
+    }
+
+    [RelayCommand]
+    public async Task ImporterClientsAsync()
+    {
+        try
+        {
+            var ofd = new Microsoft.Win32.OpenFileDialog
+            {
+                Filter = "Fichiers Excel ou CSV (*.xlsx;*.csv)|*.xlsx;*.csv",
+                Title = "Importer des clients (Excel / CSV)"
+            };
+            if (ofd.ShowDialog() != true) return;
+
+            var rows = _excelExportService.ImporterClients(ofd.FileName);
+            if (rows.Count == 0)
+            {
+                ShowToast("Import vide", "Aucune ligne valide détectée (colonnes attendues : Nom, Prénom, E-mail, Téléphone, Pièce d'Identité).", ToastKind.Warning);
+                return;
+            }
+
+            var existingEmails = (await _context.Clients.Select(c => c.Email).ToListAsync())
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            int importes = 0, ignorees = 0;
+            foreach (var r in rows)
+            {
+                if (existingEmails.Contains(r.Email))
+                {
+                    ignorees++;
+                    continue;
+                }
+
+                _context.Clients.Add(new Client
+                {
+                    Nom = r.Nom,
+                    Prenom = r.Prenom,
+                    Email = r.Email,
+                    Telephone = string.IsNullOrWhiteSpace(r.Telephone) ? null : r.Telephone,
+                    PieceIdentite = string.IsNullOrWhiteSpace(r.PieceIdentite) ? null : r.PieceIdentite,
+                    DateCreation = DateTime.UtcNow
+                });
+                existingEmails.Add(r.Email);
+                importes++;
+            }
+
+            await _context.SaveChangesAsync();
+            await LogAuditAsync("Import Clients", "Client", "-", $"{importes} importé(s), {ignorees} ignoré(s)");
+            await ChargerClientsAsync();
+            await ChargerStatistiquesAsync();
+            ShowToast("Importation terminée", $"{importes} client(s) importé(s), {ignorees} doublon(s) ignoré(s).", ToastKind.Success);
+        }
+        catch (Exception ex)
+        {
+            ShowToast("Erreur Import Clients", ex.Message, ToastKind.Error);
+        }
+    }
+
     // ==========================================
     // MÉTHODES CLIENTS (BO-03)
     // ==========================================
-    partial void OnSearchClientQueryChanged(string value) => _ = ChargerClientsAsync();
+    partial void OnSearchClientQueryChanged(string value) { ClientsPage = 1; _ = ChargerClientsAsync(); }
+    partial void OnSortClientChanged(string value) { ClientsPage = 1; _ = ChargerClientsAsync(); }
+
+    [RelayCommand]
+    public void ClientsPrevPage() { if (ClientsPage > 1) { ClientsPage--; _ = ChargerClientsAsync(); } }
+
+    [RelayCommand]
+    public void ClientsNextPage() { if (ClientsPage < ClientsTotalPages) { ClientsPage++; _ = ChargerClientsAsync(); } }
 
     [RelayCommand]
     public async Task ChargerClientsAsync()
@@ -1581,8 +1929,21 @@ public partial class MainViewModel : ObservableObject
                     (c.Telephone != null && c.Telephone.Contains(q)));
             }
 
-            var items = await query.OrderByDescending(c => c.DateCreation).ToListAsync();
-            Clients = new ObservableCollection<Client>(items);
+            query = SortClient switch
+            {
+                "Nom (A→Z)" => query.OrderBy(c => c.Nom).ThenBy(c => c.Prenom),
+                "Nom (Z→A)" => query.OrderByDescending(c => c.Nom).ThenByDescending(c => c.Prenom),
+                "Séjours (décroissant)" => query.OrderByDescending(c => c.Reservations.Count).ThenBy(c => c.Nom),
+                _ => query.OrderByDescending(c => c.DateCreation)
+            };
+
+            var all = await query.ToListAsync();
+            var page = ClientsPage;
+            var paged = Paginate(all, ref page, PageSize, out var totalPages, out var label, "client(s)");
+            ClientsPage = page;
+            ClientsTotalPages = totalPages;
+            ClientsPageLabel = label;
+            Clients = new ObservableCollection<Client>(paged);
         }
         catch (Exception ex)
         {
@@ -1831,6 +2192,219 @@ public partial class MainViewModel : ObservableObject
         await _alerteService.MarquerToutesCommeLuesAsync();
         await ChargerAlertesAsync();
         ShowToast("Alertes traitées", "Toutes les alertes actives ont été archivées.", ToastKind.Success);
+    }
+
+    // ==========================================
+    // MÉTHODES TYPES DE CHAMBRES & IMAGES
+    // ==========================================
+    partial void OnSelectedTypeChambreChanged(TypeChambre? value)
+    {
+        if (value == null)
+        {
+            SelectedTypeImages = new ObservableCollection<ImageChambre>();
+            return;
+        }
+        EditTypeLibelle = value.Libelle;
+        EditTypeCapacite = value.Capacite;
+        EditTypeDescription = value.Description ?? string.Empty;
+        SelectedTypeImages = new ObservableCollection<ImageChambre>(
+            value.Images.OrderByDescending(i => i.EstPrincipale).ThenBy(i => i.Id));
+    }
+
+    [RelayCommand]
+    public void NouveauTypeChambre()
+    {
+        SelectedTypeChambre = null;
+        EditTypeLibelle = string.Empty;
+        EditTypeCapacite = 2;
+        EditTypeDescription = string.Empty;
+        SelectedTypeImages = new ObservableCollection<ImageChambre>();
+    }
+
+    [RelayCommand]
+    public async Task EnregistrerTypeChambreAsync()
+    {
+        if (string.IsNullOrWhiteSpace(EditTypeLibelle))
+        {
+            ShowToast("Libellé requis", "Veuillez saisir le nom de la catégorie (ex : Suite Royale).", ToastKind.Warning);
+            return;
+        }
+        if (EditTypeCapacite <= 0)
+        {
+            ShowToast("Capacité invalide", "La capacité doit être d'au moins 1 personne.", ToastKind.Warning);
+            return;
+        }
+
+        if (SelectedTypeChambre == null)
+        {
+            var t = new TypeChambre
+            {
+                Libelle = EditTypeLibelle.Trim(),
+                Capacite = EditTypeCapacite,
+                Description = string.IsNullOrWhiteSpace(EditTypeDescription) ? null : EditTypeDescription.Trim()
+            };
+            _context.TypesChambres.Add(t);
+            await _context.SaveChangesAsync();
+            await LogAuditAsync("Création Type Chambre", "TypeChambre", t.Id.ToString(), t.Libelle);
+            await ChargerChambresAsync();
+            SelectedTypeChambre = TypesChambres.FirstOrDefault(x => x.Id == t.Id);
+            ShowToast("Catégorie créée", $"Type '{t.Libelle}' ajouté.", ToastKind.Success);
+        }
+        else
+        {
+            var db = await _context.TypesChambres.FindAsync(SelectedTypeChambre.Id);
+            if (db == null) return;
+            db.Libelle = EditTypeLibelle.Trim();
+            db.Capacite = EditTypeCapacite;
+            db.Description = string.IsNullOrWhiteSpace(EditTypeDescription) ? null : EditTypeDescription.Trim();
+            await _context.SaveChangesAsync();
+            await LogAuditAsync("Modification Type Chambre", "TypeChambre", db.Id.ToString(), db.Libelle);
+            await ChargerChambresAsync();
+            await ChargerTarifsAsync();
+            ShowToast("Catégorie mise à jour", $"Type '{db.Libelle}' enregistré.", ToastKind.Success);
+        }
+    }
+
+    [RelayCommand]
+    public async Task SupprimerTypeChambreAsync(TypeChambre? item)
+    {
+        var target = item ?? SelectedTypeChambre;
+        if (target == null) return;
+
+        var hasRooms = await _context.Chambres.AnyAsync(c => c.TypeChambreId == target.Id);
+        if (hasRooms)
+        {
+            ShowToast("Suppression impossible", "Des chambres utilisent encore cette catégorie.", ToastKind.Warning);
+            return;
+        }
+
+        var confirm = await ShowConfirmDialogAsync(
+            "Supprimer la catégorie",
+            $"Confirmez-vous la suppression de '{target.Libelle}' et de ses tarifs/images associés ?",
+            "Supprimer", "Annuler", "IconTrash2", "#B5372A");
+        if (!confirm) return;
+
+        var db = await _context.TypesChambres.Include(t => t.Images).Include(t => t.Tarifs).FirstOrDefaultAsync(t => t.Id == target.Id);
+        if (db != null)
+        {
+            _context.ImagesChambres.RemoveRange(db.Images);
+            _context.Tarifs.RemoveRange(db.Tarifs);
+            _context.TypesChambres.Remove(db);
+            await _context.SaveChangesAsync();
+            await LogAuditAsync("Suppression Type Chambre", "TypeChambre", target.Id.ToString(), target.Libelle);
+            SelectedTypeChambre = null;
+            await ChargerChambresAsync();
+            await ChargerTarifsAsync();
+            ShowToast("Catégorie supprimée", $"Type '{target.Libelle}' supprimé.", ToastKind.Info);
+        }
+    }
+
+    [RelayCommand]
+    public void ParcourirImageChambre()
+    {
+        var ofd = new Microsoft.Win32.OpenFileDialog
+        {
+            Filter = "Images (*.jpg;*.jpeg;*.png;*.webp)|*.jpg;*.jpeg;*.png;*.webp",
+            Title = "Choisir une photo pour cette catégorie"
+        };
+        if (ofd.ShowDialog() != true) return;
+
+        try
+        {
+            // Copier dans Hotel.Web/wwwroot/images/chambres si disponible pour un affichage immédiat côté Web
+            var dir = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
+            string? webImagesDir = null;
+            while (dir != null)
+            {
+                var candidate = Path.Combine(dir.FullName, "Hotel.Web", "wwwroot");
+                if (Directory.Exists(candidate))
+                {
+                    webImagesDir = Path.Combine(candidate, "images", "chambres");
+                    break;
+                }
+                dir = dir.Parent;
+            }
+
+            if (webImagesDir != null)
+            {
+                Directory.CreateDirectory(webImagesDir);
+                var fileName = $"ch_{DateTime.UtcNow:yyyyMMddHHmmssfff}{Path.GetExtension(ofd.FileName)}";
+                File.Copy(ofd.FileName, Path.Combine(webImagesDir, fileName), overwrite: true);
+                NouvelleImageChemin = $"/images/chambres/{fileName}";
+            }
+            else
+            {
+                NouvelleImageChemin = ofd.FileName;
+            }
+        }
+        catch
+        {
+            NouvelleImageChemin = ofd.FileName;
+        }
+    }
+
+    [RelayCommand]
+    public async Task AjouterImageChambreAsync()
+    {
+        if (SelectedTypeChambre == null)
+        {
+            ShowToast("Catégorie requise", "Sélectionnez d'abord un type de chambre.", ToastKind.Warning);
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(NouvelleImageChemin))
+        {
+            ShowToast("Image requise", "Saisissez une URL d'image ou cliquez sur Parcourir.", ToastKind.Warning);
+            return;
+        }
+
+        var typeId = SelectedTypeChambre.Id;
+        var existingImages = await _context.ImagesChambres.Where(i => i.TypeChambreId == typeId).ToListAsync();
+        bool estPrincipale = NouvelleImagePrincipale || existingImages.Count == 0;
+        if (estPrincipale)
+        {
+            foreach (var img in existingImages) img.EstPrincipale = false;
+        }
+
+        _context.ImagesChambres.Add(new ImageChambre
+        {
+            TypeChambreId = typeId,
+            Chemin = NouvelleImageChemin.Trim(),
+            EstPrincipale = estPrincipale
+        });
+        await _context.SaveChangesAsync();
+
+        NouvelleImageChemin = string.Empty;
+        NouvelleImagePrincipale = false;
+        await ChargerChambresAsync();
+        ShowToast("Image ajoutée", "La photo a été associée à la catégorie.", ToastKind.Success);
+    }
+
+    [RelayCommand]
+    public async Task DefinirImagePrincipaleAsync(ImageChambre? image)
+    {
+        if (image == null) return;
+        var siblings = await _context.ImagesChambres.Where(i => i.TypeChambreId == image.TypeChambreId).ToListAsync();
+        foreach (var img in siblings)
+        {
+            img.EstPrincipale = img.Id == image.Id;
+        }
+        await _context.SaveChangesAsync();
+        await ChargerChambresAsync();
+        ShowToast("Image principale mise à jour", "Photo principale définie pour cette catégorie.", ToastKind.Success);
+    }
+
+    [RelayCommand]
+    public async Task SupprimerImageChambreAsync(ImageChambre? image)
+    {
+        if (image == null) return;
+        var db = await _context.ImagesChambres.FindAsync(image.Id);
+        if (db != null)
+        {
+            _context.ImagesChambres.Remove(db);
+            await _context.SaveChangesAsync();
+            await ChargerChambresAsync();
+            ShowToast("Image supprimée", "Photo retirée de la galerie.", ToastKind.Info);
+        }
     }
 
     // ==========================================
@@ -2354,14 +2928,33 @@ public partial class MainViewModel : ObservableObject
     // ==========================================
     // JOURNAL D'AUDIT (ADMIN)
     // ==========================================
-    partial void OnSearchAuditQueryChanged(string value) => _ = ChargerAuditLogsAsync();
-    partial void OnFilterAuditActionChanged(string value) => _ = ChargerAuditLogsAsync();
+    partial void OnSearchAuditQueryChanged(string value) { AuditPage = 1; _ = ChargerAuditLogsAsync(); }
+    partial void OnFilterAuditActionChanged(string value) { AuditPage = 1; _ = ChargerAuditLogsAsync(); }
+    partial void OnSortAuditChanged(string value) { AuditPage = 1; _ = ChargerAuditLogsAsync(); }
+
+    [RelayCommand]
+    public void AuditPrevPage() { if (AuditPage > 1) { AuditPage--; _ = ChargerAuditLogsAsync(); } }
+
+    [RelayCommand]
+    public void AuditNextPage() { if (AuditPage < AuditTotalPages) { AuditPage++; _ = ChargerAuditLogsAsync(); } }
 
     [RelayCommand]
     public async Task ChargerAuditLogsAsync()
     {
-        var logs = await _auditService.ObtenirRecentsAsync(200, FilterAuditAction, SearchAuditQuery);
-        AuditLogs = new ObservableCollection<AuditLog>(logs);
+        var logs = await _auditService.ObtenirRecentsAsync(500, FilterAuditAction, SearchAuditQuery);
+        IEnumerable<AuditLog> sorted = SortAudit switch
+        {
+            "Plus ancien" => logs.OrderBy(a => a.DateAction),
+            "Action (A→Z)" => logs.OrderBy(a => a.Action).ThenByDescending(a => a.DateAction),
+            _ => logs.OrderByDescending(a => a.DateAction)
+        };
+        var all = sorted.ToList();
+        var page = AuditPage;
+        var paged = Paginate(all, ref page, 15, out var totalPages, out var label, "entrée(s)");
+        AuditPage = page;
+        AuditTotalPages = totalPages;
+        AuditPageLabel = label;
+        AuditLogs = new ObservableCollection<AuditLog>(paged);
     }
 
     private async Task EnsureCatalogueEtPromosSeededAsync()
@@ -2410,7 +3003,7 @@ public partial class MainViewModel : ObservableObject
             "Reservations" => ("Réservations, Extras & Factures", "Check-in / Check-out, folio prestations, paiements et PDF"),
             "Clients" => ("Fiches Clients", "Répertoire des voyageurs et création rapide à la réception"),
             "Employes" => ("Gestion du Personnel", "Comptes Administrateurs & Employés, rôles et sécurité"),
-            "Tarifs" => ("Tarifs Saisonniers", "Grille tarifaire en dirhams marocains (DH) selon la règle RG4"),
+            "Tarifs" => ("Types, Images & Tarifs", "Catégories de chambres, galerie photos et grille tarifaire (RG4)"),
             "PromosAvis" => ("Codes Promo & Avis Clients", "Offres promotionnelles et modération des avis vérifiés"),
             "Audit" => ("Journal d'Audit", "Traçabilité complète des actions staff et clients"),
             "Emails" => ("E-mails & Configuration SMTP", "Paramétrage de l'envoi réel SMTP et historique des e-mails"),

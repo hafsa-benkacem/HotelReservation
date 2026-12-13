@@ -262,7 +262,7 @@
                                 </Button.Style>
                                 <StackPanel Orientation="Horizontal">
                                     <controls:LucideIcon Icon="{StaticResource IconTag}" Size="16" Margin="0,0,11,0"/>
-                                    <TextBlock Text="Tarifs Saisonniers (DH)" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Types, Images &amp; Tarifs" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
 
@@ -842,9 +842,10 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Filtres + Export -->
+                    <!-- Filtres + Tri + Import/Export -->
                     <Border Grid.Row="0" Style="{StaticResource LuxuryCardStyle}" Padding="14" Margin="0,0,0,12">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -852,23 +853,39 @@
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBox Grid.Column="0" Text="{Binding SearchChambreQuery, UpdateSourceTrigger=PropertyChanged}"
                                      Style="{StaticResource ModernTextBoxStyle}" ToolTip="Filtrer par numéro ou catégorie..."/>
-                            <ComboBox Grid.Column="1" SelectedValue="{Binding FilterStatutChambre}" SelectedValuePath="Content" Width="140" Margin="10,0,0,0" Height="36" VerticalContentAlignment="Center">
+                            <ComboBox Grid.Column="1" SelectedValue="{Binding FilterStatutChambre}" SelectedValuePath="Content" Width="125" Margin="8,0,0,0" Height="36" VerticalContentAlignment="Center">
                                 <ComboBoxItem Content="Toutes" IsSelected="True"/>
                                 <ComboBoxItem Content="Disponible"/>
                                 <ComboBoxItem Content="Maintenance"/>
                                 <ComboBoxItem Content="HorsService"/>
                             </ComboBox>
-                            <ComboBox Grid.Column="2" SelectedValue="{Binding FilterPropreteChambre}" SelectedValuePath="Content" Width="140" Margin="8,0,10,0" Height="36" VerticalContentAlignment="Center" ToolTip="Filtre Housekeeping">
+                            <ComboBox Grid.Column="2" SelectedValue="{Binding FilterPropreteChambre}" SelectedValuePath="Content" Width="125" Margin="6,0,0,0" Height="36" VerticalContentAlignment="Center" ToolTip="Filtre Housekeeping">
                                 <ComboBoxItem Content="Toutes" IsSelected="True"/>
                                 <ComboBoxItem Content="Propre"/>
                                 <ComboBoxItem Content="ANettoyer"/>
                                 <ComboBoxItem Content="EnCours"/>
                                 <ComboBoxItem Content="Inspectee"/>
                             </ComboBox>
-                            <Button Grid.Column="3" Command="{Binding ExporterChambresExcelCommand}"
+                            <ComboBox Grid.Column="3" SelectedValue="{Binding SortChambre}" SelectedValuePath="Content" Width="145" Margin="6,0,8,0" Height="36" VerticalContentAlignment="Center" ToolTip="Trier les chambres">
+                                <ComboBoxItem Content="Numéro (A→Z)" IsSelected="True"/>
+                                <ComboBoxItem Content="Numéro (Z→A)"/>
+                                <ComboBoxItem Content="Étage (croissant)"/>
+                                <ComboBoxItem Content="Catégorie"/>
+                                <ComboBoxItem Content="Statut"/>
+                            </ComboBox>
+                            <Button Grid.Column="4" Command="{Binding ImporterChambresCommand}"
+                                    Style="{StaticResource OutlineButtonStyle}" Margin="0,0,6,0" ToolTip="Importer des chambres depuis Excel (.xlsx) ou CSV (.csv)">
+                                <StackPanel Orientation="Horizontal">
+                                    <controls:LucideIcon Icon="{StaticResource IconUpload}" Size="13" Margin="0,0,5,0"/>
+                                    <TextBlock Text="Importer" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Grid.Column="5" Command="{Binding ExporterChambresExcelCommand}"
                                     Style="{StaticResource RoundedActionButton}" Background="{StaticResource PrimaryLightBrush}">
                                 <StackPanel Orientation="Horizontal">
                                     <controls:LucideIcon Icon="{StaticResource IconDownload}" Size="14" Margin="0,0,6,0"/>
@@ -1007,8 +1024,25 @@
                         </DataGrid.Columns>
                     </DataGrid>
 
+                    <!-- Pagination Chambres -->
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                        <Button Command="{Binding ChambresPrevPageCommand}" Style="{StaticResource OutlineButtonStyle}" Height="30" Padding="10,0" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:LucideIcon Icon="{StaticResource IconChevronLeft}" Size="13" Margin="0,0,4,0"/>
+                                <TextBlock Text="Précédent" VerticalAlignment="Center" FontSize="11.5"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="{Binding ChambresPageLabel}" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource PrimaryBrush}" Margin="4,0"/>
+                        <Button Command="{Binding ChambresNextPageCommand}" Style="{StaticResource OutlineButtonStyle}" Height="30" Padding="10,0" Margin="8,0,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Suivant" VerticalAlignment="Center" FontSize="11.5"/>
+                                <controls:LucideIcon Icon="{StaticResource IconChevronRight}" Size="13" Margin="4,0,0,0"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
                     <!-- Formulaire Ajout Chambre (Labels empilés & alignement uniforme) -->
-                    <Border Grid.Row="3" Style="{StaticResource LuxuryCardStyle}" Padding="16" Margin="0,12,0,0">
+                    <Border Grid.Row="4" Style="{StaticResource LuxuryCardStyle}" Padding="16" Margin="0,10,0,0">
                         <StackPanel>
                             <TextBlock Text="AJOUTER UNE NOUVELLE CHAMBRE" Style="{StaticResource SectionLabelStyle}"/>
                             <WrapPanel Orientation="Horizontal" VerticalAlignment="Bottom">
@@ -1056,9 +1090,10 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Barre recherche, filtre, création, exports -->
+                    <!-- Barre recherche, filtre, tri, création, exports -->
                     <Border Grid.Row="0" Style="{StaticResource LuxuryCardStyle}" Padding="14" Margin="0,0,0,12">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -1068,10 +1103,11 @@
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBox Grid.Column="0" Text="{Binding SearchReservationQuery, UpdateSourceTrigger=PropertyChanged}"
                                      Style="{StaticResource ModernTextBoxStyle}" ToolTip="Rechercher par référence, nom client, email ou chambre..."/>
-                            <ComboBox Grid.Column="1" SelectedValue="{Binding FilterStatutReservation}" SelectedValuePath="Content" Width="135" Margin="8,0" Height="36" VerticalContentAlignment="Center">
+                            <ComboBox Grid.Column="1" SelectedValue="{Binding FilterStatutReservation}" SelectedValuePath="Content" Width="125" Margin="8,0,0,0" Height="36" VerticalContentAlignment="Center">
                                 <ComboBoxItem Content="Toutes" IsSelected="True"/>
                                 <ComboBoxItem Content="EnAttente"/>
                                 <ComboBoxItem Content="Confirmee"/>
@@ -1079,28 +1115,36 @@
                                 <ComboBoxItem Content="Terminee"/>
                                 <ComboBoxItem Content="Annulee"/>
                             </ComboBox>
-                            <Button Grid.Column="2" Command="{Binding ChargerReservationsCommand}"
+                            <ComboBox Grid.Column="2" SelectedValue="{Binding SortReservation}" SelectedValuePath="Content" Width="155" Margin="6,0,8,0" Height="36" VerticalContentAlignment="Center" ToolTip="Trier les réservations">
+                                <ComboBoxItem Content="Création (récente)" IsSelected="True"/>
+                                <ComboBoxItem Content="Arrivée (récente)"/>
+                                <ComboBoxItem Content="Arrivée (ancienne)"/>
+                                <ComboBoxItem Content="Montant (décroissant)"/>
+                                <ComboBoxItem Content="Montant (croissant)"/>
+                                <ComboBoxItem Content="Client (A→Z)"/>
+                            </ComboBox>
+                            <Button Grid.Column="3" Command="{Binding ChargerReservationsCommand}"
                                     Style="{StaticResource SecondaryEmeraldButtonStyle}" Margin="0,0,8,0">
                                 <StackPanel Orientation="Horizontal">
                                     <controls:LucideIcon Icon="{StaticResource IconSearch}" Size="13" Margin="0,0,6,0"/>
                                     <TextBlock Text="Filtrer" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
-                            <Button Grid.Column="3" Command="{Binding OuvrirNouvelleReservationCommand}"
+                            <Button Grid.Column="4" Command="{Binding OuvrirNouvelleReservationCommand}"
                                     Style="{StaticResource PrimaryGoldButtonStyle}" Margin="0,0,8,0">
                                 <StackPanel Orientation="Horizontal">
                                     <controls:LucideIcon Icon="{StaticResource IconPlus}" Size="13" Margin="0,0,6,0"/>
                                     <TextBlock Text="Nouvelle Réservation" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
-                            <Button Grid.Column="4" Command="{Binding ExporterReservationsExcelCommand}"
+                            <Button Grid.Column="5" Command="{Binding ExporterReservationsExcelCommand}"
                                     Style="{StaticResource OutlineButtonStyle}" Margin="0,0,6,0">
                                 <StackPanel Orientation="Horizontal">
                                     <controls:LucideIcon Icon="{StaticResource IconDownload}" Size="13" Margin="0,0,5,0"/>
                                     <TextBlock Text="Excel" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
-                            <Button Grid.Column="5" Command="{Binding ExporterReservationsCsvCommand}"
+                            <Button Grid.Column="6" Command="{Binding ExporterReservationsCsvCommand}"
                                     Style="{StaticResource OutlineButtonStyle}">
                                 <StackPanel Orientation="Horizontal">
                                     <controls:LucideIcon Icon="{StaticResource IconFileText}" Size="13" Margin="0,0,5,0"/>
@@ -1133,8 +1177,25 @@
                         </DataGrid.Columns>
                     </DataGrid>
 
+                    <!-- Pagination Réservations -->
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                        <Button Command="{Binding ReservationsPrevPageCommand}" Style="{StaticResource OutlineButtonStyle}" Height="30" Padding="10,0" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:LucideIcon Icon="{StaticResource IconChevronLeft}" Size="13" Margin="0,0,4,0"/>
+                                <TextBlock Text="Précédent" VerticalAlignment="Center" FontSize="11.5"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="{Binding ReservationsPageLabel}" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource PrimaryBrush}" Margin="4,0"/>
+                        <Button Command="{Binding ReservationsNextPageCommand}" Style="{StaticResource OutlineButtonStyle}" Height="30" Padding="10,0" Margin="8,0,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Suivant" VerticalAlignment="Center" FontSize="11.5"/>
+                                <controls:LucideIcon Icon="{StaticResource IconChevronRight}" Size="13" Margin="4,0,0,0"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
                     <!-- Panneau inférieur : Encaissement + Actions + Historique Paiements -->
-                    <Border Grid.Row="2" Style="{StaticResource LuxuryCardStyle}" Padding="16" Margin="0,12,0,0">
+                    <Border Grid.Row="3" Style="{StaticResource LuxuryCardStyle}" Padding="16" Margin="0,10,0,0">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
@@ -1347,6 +1408,7 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
                     <Border Grid.Row="0" Style="{StaticResource LuxuryCardStyle}" Padding="14" Margin="0,0,0,12">
@@ -1354,14 +1416,45 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBox Grid.Column="0" Text="{Binding SearchClientQuery, UpdateSourceTrigger=PropertyChanged}"
                                      Style="{StaticResource ModernTextBoxStyle}" ToolTip="Rechercher par nom, prénom, e-mail, téléphone..."/>
-                            <Button Grid.Column="1" Command="{Binding ChargerClientsCommand}"
-                                    Style="{StaticResource RoundedActionButton}" Background="{StaticResource PrimaryBrush}" Margin="10,0,0,0">
+                            <ComboBox Grid.Column="1" SelectedValue="{Binding SortClient}" SelectedValuePath="Content" Width="165" Margin="8,0,0,0" Height="36" VerticalContentAlignment="Center" ToolTip="Trier les clients">
+                                <ComboBoxItem Content="Inscription (récente)" IsSelected="True"/>
+                                <ComboBoxItem Content="Nom (A→Z)"/>
+                                <ComboBoxItem Content="Nom (Z→A)"/>
+                                <ComboBoxItem Content="Séjours (décroissant)"/>
+                            </ComboBox>
+                            <Button Grid.Column="2" Command="{Binding ChargerClientsCommand}"
+                                    Style="{StaticResource RoundedActionButton}" Background="{StaticResource PrimaryBrush}" Margin="8,0,8,0">
                                 <StackPanel Orientation="Horizontal">
                                     <controls:LucideIcon Icon="{StaticResource IconSearch}" Size="13" Margin="0,0,6,0"/>
                                     <TextBlock Text="Rechercher" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Grid.Column="3" Command="{Binding ImporterClientsCommand}"
+                                    Style="{StaticResource OutlineButtonStyle}" Margin="0,0,6,0" ToolTip="Importer des clients depuis Excel (.xlsx) ou CSV (.csv)">
+                                <StackPanel Orientation="Horizontal">
+                                    <controls:LucideIcon Icon="{StaticResource IconUpload}" Size="13" Margin="0,0,5,0"/>
+                                    <TextBlock Text="Importer" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Grid.Column="4" Command="{Binding ExporterClientsExcelCommand}"
+                                    Style="{StaticResource OutlineButtonStyle}" Margin="0,0,6,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <controls:LucideIcon Icon="{StaticResource IconDownload}" Size="13" Margin="0,0,5,0"/>
+                                    <TextBlock Text="Excel" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Grid.Column="5" Command="{Binding ExporterClientsCsvCommand}"
+                                    Style="{StaticResource OutlineButtonStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <controls:LucideIcon Icon="{StaticResource IconFileText}" Size="13" Margin="0,0,5,0"/>
+                                    <TextBlock Text="CSV" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
                         </Grid>
@@ -1379,8 +1472,25 @@
                         </DataGrid.Columns>
                     </DataGrid>
 
+                    <!-- Pagination Clients -->
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                        <Button Command="{Binding ClientsPrevPageCommand}" Style="{StaticResource OutlineButtonStyle}" Height="30" Padding="10,0" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:LucideIcon Icon="{StaticResource IconChevronLeft}" Size="13" Margin="0,0,4,0"/>
+                                <TextBlock Text="Précédent" VerticalAlignment="Center" FontSize="11.5"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="{Binding ClientsPageLabel}" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource PrimaryBrush}" Margin="4,0"/>
+                        <Button Command="{Binding ClientsNextPageCommand}" Style="{StaticResource OutlineButtonStyle}" Height="30" Padding="10,0" Margin="8,0,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Suivant" VerticalAlignment="Center" FontSize="11.5"/>
+                                <controls:LucideIcon Icon="{StaticResource IconChevronRight}" Size="13" Margin="4,0,0,0"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
                     <!-- Ajout Client rapide à la réception -->
-                    <Border Grid.Row="2" Style="{StaticResource LuxuryCardStyle}" Padding="16" Margin="0,12,0,0">
+                    <Border Grid.Row="3" Style="{StaticResource LuxuryCardStyle}" Padding="16" Margin="0,10,0,0">
                         <StackPanel>
                             <TextBlock Text="CRÉER UNE FICHE CLIENT (RÉCEPTION)" Style="{StaticResource SectionLabelStyle}"/>
                             <WrapPanel Orientation="Horizontal" VerticalAlignment="Bottom">
@@ -1519,7 +1629,7 @@
                 </Grid>
 
                 <!-- =========================================================
-                     ONGLET 6 : TARIFS SAISONNIERS (ADMIN UNIQUEMENT)
+                     ONGLET 6 : TYPES DE CHAMBRES, IMAGES & TARIFS (ADMIN)
                      ========================================================= -->
                 <Grid>
                     <Grid.Style>
@@ -1534,65 +1644,202 @@
                     </Grid.Style>
 
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="1.1*"/>
+                        <RowDefinition Height="12"/>
                         <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <Border Grid.Row="0" Style="{StaticResource LuxuryCardStyle}" Padding="14" Margin="0,0,0,12">
-                        <TextBlock Text="Grille Tarifaire Saisonnière en Dirhams Marocains (DH · Règle RG4)" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}"/>
-                    </Border>
+                    <!-- Bloc supérieur : Types de Chambres + Images associées -->
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.2*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
 
-                    <DataGrid Grid.Row="1" ItemsSource="{Binding Tarifs}" SelectedItem="{Binding SelectedTarif}">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="Catégorie de Chambre" Binding="{Binding TypeChambre.Libelle}" FontWeight="Bold" Width="210"/>
-                            <DataGridTextColumn Header="Saison / Période" Binding="{Binding Saison}" FontWeight="SemiBold" Width="200"/>
-                            <DataGridTextColumn Header="Date Début" Binding="{Binding DateDebut, StringFormat={}{0:dd/MM/yyyy}}" Width="120"/>
-                            <DataGridTextColumn Header="Date Fin" Binding="{Binding DateFin, StringFormat={}{0:dd/MM/yyyy}}" Width="120"/>
-                            <DataGridTextColumn Header="Prix par Nuit" Binding="{Binding PrixNuit, StringFormat={}{0:N2} DH}" FontWeight="Bold" Width="140"/>
-                            <DataGridTemplateColumn Header="Action" Width="*">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <Button Command="{Binding DataContext.SupprimerTarifCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                                CommandParameter="{Binding}"
-                                                Style="{StaticResource DangerSoftButtonStyle}" Height="28" Padding="10,0" HorizontalAlignment="Left">
-                                            <StackPanel Orientation="Horizontal">
-                                                <controls:LucideIcon Icon="{StaticResource IconTrash2}" Size="12" Margin="0,0,5,0"/>
-                                                <TextBlock Text="Supprimer" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Button>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                        </DataGrid.Columns>
-                    </DataGrid>
+                        <!-- Types de Chambres -->
+                        <Border Grid.Column="0" Style="{StaticResource LuxuryCardStyle}" Padding="14">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
 
-                    <Border Grid.Row="2" Style="{StaticResource LuxuryCardStyle}" Padding="16" Margin="0,12,0,0">
-                        <StackPanel>
-                            <TextBlock Text="AJOUTER UNE PÉRIODE TARIFAIRE (RG4)" Style="{StaticResource SectionLabelStyle}"/>
-                            <WrapPanel Orientation="Horizontal" VerticalAlignment="Bottom">
-                                <StackPanel Margin="0,0,10,6">
+                                <Grid Grid.Row="0" Margin="0,0,0,8">
+                                    <TextBlock Text="Catégories / Types de Chambres" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" VerticalAlignment="Center"/>
+                                    <Button Command="{Binding NouveauTypeChambreCommand}" Style="{StaticResource OutlineButtonStyle}" Height="28" Padding="10,0" HorizontalAlignment="Right">
+                                        <StackPanel Orientation="Horizontal">
+                                            <controls:LucideIcon Icon="{StaticResource IconPlus}" Size="12" Margin="0,0,4,0"/>
+                                            <TextBlock Text="Nouveau Type" FontSize="11" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+
+                                <DataGrid Grid.Row="1" ItemsSource="{Binding TypesChambres}" SelectedItem="{Binding SelectedTypeChambre}">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Catégorie" Binding="{Binding Libelle}" FontWeight="Bold" Width="*"/>
+                                        <DataGridTextColumn Header="Cap." Binding="{Binding Capacite, StringFormat='{}{0} p.'}" Width="55"/>
+                                        <DataGridTextColumn Header="Ch." Binding="{Binding Chambres.Count}" Width="45"/>
+                                        <DataGridTextColumn Header="Img" Binding="{Binding Images.Count}" Width="45"/>
+                                        <DataGridTemplateColumn Header="Action" Width="85">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Button Command="{Binding DataContext.SupprimerTypeChambreCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                            CommandParameter="{Binding}"
+                                                            Style="{StaticResource DangerSoftButtonStyle}" Height="26" Padding="8,0">
+                                                        <TextBlock Text="Suppr." FontSize="11"/>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                                <WrapPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,0" VerticalAlignment="Bottom">
+                                    <StackPanel Margin="0,0,8,4">
+                                        <TextBlock Text="LIBELLÉ *" Style="{StaticResource FieldLabelStyle}"/>
+                                        <TextBox Text="{Binding EditTypeLibelle, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBoxStyle}" Width="145"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,8,4">
+                                        <TextBlock Text="CAPACITÉ" Style="{StaticResource FieldLabelStyle}"/>
+                                        <TextBox Text="{Binding EditTypeCapacite, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBoxStyle}" Width="60"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,8,4">
+                                        <TextBlock Text="DESCRIPTION" Style="{StaticResource FieldLabelStyle}"/>
+                                        <TextBox Text="{Binding EditTypeDescription, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBoxStyle}" Width="180"/>
+                                    </StackPanel>
+                                    <Button Command="{Binding EnregistrerTypeChambreCommand}" VerticalAlignment="Bottom" Margin="0,0,0,4"
+                                            Style="{StaticResource PrimaryGoldButtonStyle}" Height="36" Padding="12,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <controls:LucideIcon Icon="{StaticResource IconSave}" Size="12" Margin="0,0,5,0"/>
+                                            <TextBlock Text="Enregistrer Type" FontSize="11.5" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </WrapPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Galerie Images du Type sélectionné -->
+                        <Border Grid.Column="2" Style="{StaticResource LuxuryCardStyle}" Padding="14">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Grid.Row="0" Margin="0,0,0,8">
+                                    <TextBlock Text="Images de la Catégorie Sélectionnée" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}"/>
+                                    <TextBlock Text="{Binding SelectedTypeChambre.Libelle, FallbackValue='Sélectionnez une catégorie à gauche'}" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                                </StackPanel>
+
+                                <DataGrid Grid.Row="1" ItemsSource="{Binding SelectedTypeImages}">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Chemin / URL" Binding="{Binding Chemin}" Width="*"/>
+                                        <DataGridTextColumn Header="Principale" Binding="{Binding EstPrincipale}" Width="75"/>
+                                        <DataGridTemplateColumn Header="Actions" Width="135">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Button Content="Principale"
+                                                                Command="{Binding DataContext.DefinirImagePrincipaleCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                                CommandParameter="{Binding}"
+                                                                Style="{StaticResource OutlineButtonStyle}" Height="26" Padding="7,0" FontSize="10.5" Margin="0,0,4,0"/>
+                                                        <Button Content="Suppr."
+                                                                Command="{Binding DataContext.SupprimerImageChambreCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                                CommandParameter="{Binding}"
+                                                                Style="{StaticResource DangerSoftButtonStyle}" Height="26" Padding="7,0" FontSize="10.5"/>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                                <WrapPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,0" VerticalAlignment="Bottom">
+                                    <StackPanel Margin="0,0,8,4">
+                                        <TextBlock Text="URL OU FICHIER IMAGE" Style="{StaticResource FieldLabelStyle}"/>
+                                        <TextBox Text="{Binding NouvelleImageChemin, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBoxStyle}" Width="195" ToolTip="Collez une URL https://... ou cliquez sur Parcourir"/>
+                                    </StackPanel>
+                                    <Button Command="{Binding ParcourirImageChambreCommand}" VerticalAlignment="Bottom" Margin="0,0,8,4"
+                                            Style="{StaticResource OutlineButtonStyle}" Height="36" Padding="10,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <controls:LucideIcon Icon="{StaticResource IconFolderOpen}" Size="13" Margin="0,0,5,0"/>
+                                            <TextBlock Text="Parcourir" FontSize="11.5" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <CheckBox IsChecked="{Binding NouvelleImagePrincipale}" Content="Principale" VerticalAlignment="Center" Margin="0,10,10,4" FontSize="11.5"/>
+                                    <Button Command="{Binding AjouterImageChambreCommand}" VerticalAlignment="Bottom" Margin="0,0,0,4"
+                                            Style="{StaticResource SecondaryEmeraldButtonStyle}" Height="36" Padding="12,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <controls:LucideIcon Icon="{StaticResource IconImage}" Size="13" Margin="0,0,5,0"/>
+                                            <TextBlock Text="Ajouter Photo" FontSize="11.5" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </WrapPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- Bloc inférieur : Grille Tarifaire Saisonnière -->
+                    <Border Grid.Row="2" Style="{StaticResource LuxuryCardStyle}" Padding="14">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Text="Grille Tarifaire Saisonnière en Dirhams Marocains (DH · Règle RG4)" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" Margin="0,0,0,8"/>
+
+                            <DataGrid Grid.Row="1" ItemsSource="{Binding Tarifs}" SelectedItem="{Binding SelectedTarif}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Catégorie de Chambre" Binding="{Binding TypeChambre.Libelle}" FontWeight="Bold" Width="210"/>
+                                    <DataGridTextColumn Header="Saison / Période" Binding="{Binding Saison}" FontWeight="SemiBold" Width="200"/>
+                                    <DataGridTextColumn Header="Date Début" Binding="{Binding DateDebut, StringFormat={}{0:dd/MM/yyyy}}" Width="120"/>
+                                    <DataGridTextColumn Header="Date Fin" Binding="{Binding DateFin, StringFormat={}{0:dd/MM/yyyy}}" Width="120"/>
+                                    <DataGridTextColumn Header="Prix par Nuit" Binding="{Binding PrixNuit, StringFormat={}{0:N2} DH}" FontWeight="Bold" Width="140"/>
+                                    <DataGridTemplateColumn Header="Action" Width="*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Command="{Binding DataContext.SupprimerTarifCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                        CommandParameter="{Binding}"
+                                                        Style="{StaticResource DangerSoftButtonStyle}" Height="28" Padding="10,0" HorizontalAlignment="Left">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <controls:LucideIcon Icon="{StaticResource IconTrash2}" Size="12" Margin="0,0,5,0"/>
+                                                        <TextBlock Text="Supprimer" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Button>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <WrapPanel Grid.Row="2" Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,10,0,0">
+                                <StackPanel Margin="0,0,10,4">
                                     <TextBlock Text="CATÉGORIE" Style="{StaticResource FieldLabelStyle}"/>
                                     <ComboBox ItemsSource="{Binding TypesChambres}" SelectedValuePath="Id" DisplayMemberPath="Libelle"
                                               SelectedValue="{Binding NouveauTarifTypeChambreId}" Width="180" Height="36" VerticalContentAlignment="Center"/>
                                 </StackPanel>
-                                <StackPanel Margin="0,0,10,6">
+                                <StackPanel Margin="0,0,10,4">
                                     <TextBlock Text="NOM SAISON" Style="{StaticResource FieldLabelStyle}"/>
                                     <TextBox Text="{Binding NouvelleSaison, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBoxStyle}" Width="155"/>
                                 </StackPanel>
-                                <StackPanel Margin="0,0,10,6">
+                                <StackPanel Margin="0,0,10,4">
                                     <TextBlock Text="DATE DÉBUT" Style="{StaticResource FieldLabelStyle}"/>
                                     <DatePicker SelectedDate="{Binding NouvelleDateDebut}" Width="125" Height="36" VerticalContentAlignment="Center"/>
                                 </StackPanel>
-                                <StackPanel Margin="0,0,10,6">
+                                <StackPanel Margin="0,0,10,4">
                                     <TextBlock Text="DATE FIN" Style="{StaticResource FieldLabelStyle}"/>
                                     <DatePicker SelectedDate="{Binding NouvelleDateFin}" Width="125" Height="36" VerticalContentAlignment="Center"/>
                                 </StackPanel>
-                                <StackPanel Margin="0,0,14,6">
+                                <StackPanel Margin="0,0,14,4">
                                     <TextBlock Text="PRIX / NUIT (DH)" Style="{StaticResource FieldLabelStyle}"/>
                                     <TextBox Text="{Binding NouveauPrixNuit, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBoxStyle}" Width="105"/>
                                 </StackPanel>
-                                <Button Command="{Binding AjouterTarifCommand}" VerticalAlignment="Bottom" Margin="0,0,0,6"
+                                <Button Command="{Binding AjouterTarifCommand}" VerticalAlignment="Bottom" Margin="0,0,0,4"
                                         Style="{StaticResource PrimaryGoldButtonStyle}">
                                     <StackPanel Orientation="Horizontal">
                                         <controls:LucideIcon Icon="{StaticResource IconPlus}" Size="13" Margin="0,0,6,0"/>
@@ -1600,7 +1847,7 @@
                                     </StackPanel>
                                 </Button>
                             </WrapPanel>
-                        </StackPanel>
+                        </Grid>
                     </Border>
                 </Grid>
 
@@ -2064,6 +2311,7 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
                     <Border Grid.Row="0" Style="{StaticResource LuxuryCardStyle}" Padding="14" Margin="0,0,0,12">
@@ -2072,10 +2320,11 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBox Grid.Column="0" Text="{Binding SearchAuditQuery, UpdateSourceTrigger=PropertyChanged}"
                                      Style="{StaticResource ModernTextBoxStyle}" ToolTip="Rechercher par utilisateur, entité, référence ou détail..."/>
-                            <ComboBox Grid.Column="1" SelectedValue="{Binding FilterAuditAction}" SelectedValuePath="Content" Width="180" Margin="10,0" Height="36" VerticalContentAlignment="Center">
+                            <ComboBox Grid.Column="1" SelectedValue="{Binding FilterAuditAction}" SelectedValuePath="Content" Width="170" Margin="10,0,0,0" Height="36" VerticalContentAlignment="Center">
                                 <ComboBoxItem Content="Toutes" IsSelected="True"/>
                                 <ComboBoxItem Content="Création Réservation"/>
                                 <ComboBoxItem Content="Check-in"/>
@@ -2085,7 +2334,12 @@
                                 <ComboBoxItem Content="Housekeeping"/>
                                 <ComboBoxItem Content="Annulation"/>
                             </ComboBox>
-                            <Button Grid.Column="2" Command="{Binding ChargerAuditLogsCommand}"
+                            <ComboBox Grid.Column="2" SelectedValue="{Binding SortAudit}" SelectedValuePath="Content" Width="135" Margin="8,0,10,0" Height="36" VerticalContentAlignment="Center" ToolTip="Trier le journal">
+                                <ComboBoxItem Content="Plus récent" IsSelected="True"/>
+                                <ComboBoxItem Content="Plus ancien"/>
+                                <ComboBoxItem Content="Action (A→Z)"/>
+                            </ComboBox>
+                            <Button Grid.Column="3" Command="{Binding ChargerAuditLogsCommand}"
                                     Style="{StaticResource IconOnlyBlackButtonStyle}"
                                     Width="36" Height="36"
                                     ToolTip="Actualiser le journal d'audit">
@@ -2105,6 +2359,23 @@
                             <DataGridTextColumn Header="Détails" Binding="{Binding Details}" Width="*"/>
                         </DataGrid.Columns>
                     </DataGrid>
+
+                    <!-- Pagination Audit -->
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                        <Button Command="{Binding AuditPrevPageCommand}" Style="{StaticResource OutlineButtonStyle}" Height="30" Padding="10,0" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:LucideIcon Icon="{StaticResource IconChevronLeft}" Size="13" Margin="0,0,4,0"/>
+                                <TextBlock Text="Précédent" VerticalAlignment="Center" FontSize="11.5"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="{Binding AuditPageLabel}" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource PrimaryBrush}" Margin="4,0"/>
+                        <Button Command="{Binding AuditNextPageCommand}" Style="{StaticResource OutlineButtonStyle}" Height="30" Padding="10,0" Margin="8,0,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Suivant" VerticalAlignment="Center" FontSize="11.5"/>
+                                <controls:LucideIcon Icon="{StaticResource IconChevronRight}" Size="13" Margin="4,0,0,0"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
                 </Grid>
 
             </Grid>

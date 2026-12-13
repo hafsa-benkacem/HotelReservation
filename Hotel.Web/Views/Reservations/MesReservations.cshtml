@@ -156,14 +156,23 @@
 
     @if (list.Any())
     {
-        <!-- Filtres rapides par statut -->
+        <!-- Filtres rapides, recherche, tri -->
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
             <h3 class="h5 font-serif fw-bold mb-0 text-primary">Historique &amp; Gestion de mes Réservations</h3>
-            <div class="btn-group btn-group-sm" role="group" id="clientResFilters">
-                <button type="button" class="btn btn-emerald active" data-filter="all">Toutes (@list.Count)</button>
-                <button type="button" class="btn btn-outline-primary" data-filter="active">À venir / En séjour (@(aVenir + enSejour))</button>
-                <button type="button" class="btn btn-outline-primary" data-filter="done">Terminées (@terminees)</button>
-                <button type="button" class="btn btn-outline-primary" data-filter="cancelled">Annulées</button>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <input id="clientResSearch" type="search" class="form-control form-control-sm" style="width: 190px;" placeholder="Rechercher réf., chambre..." />
+                <select id="clientResSort" class="form-select form-select-sm" style="width: 165px;">
+                    <option value="date_desc" selected>Arrivée (récente)</option>
+                    <option value="date_asc">Arrivée (ancienne)</option>
+                    <option value="amount_desc">Montant décroissant</option>
+                    <option value="amount_asc">Montant croissant</option>
+                </select>
+                <div class="btn-group btn-group-sm" role="group" id="clientResFilters">
+                    <button type="button" class="btn btn-emerald active" data-filter="all">Toutes (@list.Count)</button>
+                    <button type="button" class="btn btn-outline-primary" data-filter="active">À venir / En séjour (@(aVenir + enSejour))</button>
+                    <button type="button" class="btn btn-outline-primary" data-filter="done">Terminées (@terminees)</button>
+                    <button type="button" class="btn btn-outline-primary" data-filter="cancelled">Annulées</button>
+                </div>
             </div>
         </div>
 
@@ -181,7 +190,7 @@
                             <th class="py-3 text-end pe-4">Actions</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="clientResBody">
                         @foreach (var res in list)
                         {
                             var cat = res.Statut switch
@@ -190,7 +199,11 @@
                                 Hotel.Core.StatutReservation.Annulee => "cancelled",
                                 _ => "active"
                             };
-                            <tr class="res-row" data-category="@cat">
+                            <tr class="res-row"
+                                data-category="@cat"
+                                data-date="@res.DateArrivee.ToString("yyyy-MM-dd")"
+                                data-amount="@res.MontantTotal.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                                data-search="@($"{res.Reference.ToString()[..8]} {res.Chambre?.TypeChambre?.Libelle} {res.Chambre?.Numero}".ToLowerInvariant())">
                                 <td class="ps-4">
                                     <span class="font-monospace fw-semibold text-primary">#@res.Reference.ToString()[..8].ToUpperInvariant()</span>
                                 </td>
@@ -283,6 +296,14 @@
                 </table>
             </div>
         </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <span id="clientResPageInfo" class="small text-muted"></span>
+            <div class="btn-group btn-group-sm">
+                <button type="button" id="clientResPrev" class="btn btn-outline-primary">Précédent</button>
+                <button type="button" id="clientResNext" class="btn btn-outline-primary">Suivant</button>
+            </div>
+        </div>
     }
     else
     {
@@ -304,8 +325,55 @@
 @section Scripts {
     <script>
         (function () {
+            const tbody = document.getElementById('clientResBody');
+            if (!tbody) return;
             const buttons = document.querySelectorAll('#clientResFilters button');
-            const rows = document.querySelectorAll('.res-row');
+            const searchInput = document.getElementById('clientResSearch');
+            const sortSelect = document.getElementById('clientResSort');
+            const prevBtn = document.getElementById('clientResPrev');
+            const nextBtn = document.getElementById('clientResNext');
+            const pageInfo = document.getElementById('clientResPageInfo');
+
+            const allRows = Array.from(tbody.querySelectorAll('.res-row'));
+            const pageSize = 6;
+            let activeFilter = 'all';
+            let currentPage = 1;
+
+            function refreshTable() {
+                const q = (searchInput?.value || '').trim().toLowerCase();
+                const sortVal = sortSelect?.value || 'date_desc';
+
+                const filtered = allRows.filter(r => {
+                    const matchCat = activeFilter === 'all' || r.dataset.category === activeFilter;
+                    const matchQ = !q || (r.dataset.search || '').includes(q);
+                    return matchCat && matchQ;
+                });
+
+                filtered.sort((a, b) => {
+                    if (sortVal === 'date_asc') return a.dataset.date.localeCompare(b.dataset.date);
+                    if (sortVal === 'date_desc') return b.dataset.date.localeCompare(a.dataset.date);
+                    if (sortVal === 'amount_asc') return parseFloat(a.dataset.amount) - parseFloat(b.dataset.amount);
+                    if (sortVal === 'amount_desc') return parseFloat(b.dataset.amount) - parseFloat(a.dataset.amount);
+                    return 0;
+                });
+
+                const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+                if (currentPage > totalPages) currentPage = totalPages;
+                if (currentPage < 1) currentPage = 1;
+
+                allRows.forEach(r => { r.style.display = 'none'; });
+                const start = (currentPage - 1) * pageSize;
+                const pageRows = filtered.slice(start, start + pageSize);
+                pageRows.forEach(r => {
+                    r.style.display = '';
+                    tbody.appendChild(r);
+                });
+
+                if (pageInfo) pageInfo.textContent = `Page ${currentPage} / ${totalPages} · ${filtered.length} réservation(s)`;
+                if (prevBtn) prevBtn.disabled = currentPage <= 1;
+                if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+            }
+
             buttons.forEach(btn => {
                 btn.addEventListener('click', function () {
                     buttons.forEach(b => {
@@ -314,13 +382,18 @@
                     });
                     this.classList.remove('btn-outline-primary');
                     this.classList.add('btn-emerald', 'active');
-
-                    const filter = this.dataset.filter;
-                    rows.forEach(r => {
-                        r.style.display = (filter === 'all' || r.dataset.category === filter) ? '' : 'none';
-                    });
+                    activeFilter = this.dataset.filter;
+                    currentPage = 1;
+                    refreshTable();
                 });
             });
+
+            if (searchInput) searchInput.addEventListener('input', () => { currentPage = 1; refreshTable(); });
+            if (sortSelect) sortSelect.addEventListener('change', () => { currentPage = 1; refreshTable(); });
+            if (prevBtn) prevBtn.addEventListener('click', () => { currentPage--; refreshTable(); });
+            if (nextBtn) nextBtn.addEventListener('click', () => { currentPage++; refreshTable(); });
+
+            refreshTable();
         })();
     </script>
 }

@@ -48,7 +48,9 @@ public class ReservationsController : Controller
         int? nbPersonnes,
         int? typeChambreId,
         DateTime? DateArrivee = null,
-        DateTime? DateDepart = null)
+        DateTime? DateDepart = null,
+        string? tri = null,
+        int page = 1)
     {
         var dateArrivee = (arrivee ?? DateArrivee ?? DateTime.Today).Date;
         if (dateArrivee < DateTime.Today)
@@ -70,6 +72,21 @@ public class ReservationsController : Controller
             typeChambreId,
             personnes);
 
+        var triActif = string.IsNullOrWhiteSpace(tri) ? "prix_asc" : tri;
+        var tries = (triActif switch
+        {
+            "prix_desc" => resultats.OrderByDescending(r => r.PrixTotal),
+            "capacite_desc" => resultats.OrderByDescending(r => r.Capacite).ThenBy(r => r.PrixTotal),
+            "numero_asc" => resultats.OrderBy(r => r.Numero),
+            _ => resultats.OrderBy(r => r.PrixTotal)
+        }).ToList();
+
+        const int pageSize = 6;
+        var totalResultats = tries.Count;
+        var totalPages = Math.Max(1, (int)Math.Ceiling(totalResultats / (double)pageSize));
+        var currentPage = Math.Clamp(page, 1, totalPages);
+        var pageItems = tries.Skip((currentPage - 1) * pageSize).Take(pageSize).ToList();
+
         var types = await _chambreService.ObtenirTousTypesAsync();
 
         var viewModel = new RechercheDisponibiliteViewModel
@@ -78,7 +95,11 @@ public class ReservationsController : Controller
             DateDepart = dateDepart,
             NbPersonnes = personnes,
             TypeChambreId = typeChambreId,
-            Resultats = resultats,
+            Tri = triActif,
+            Page = currentPage,
+            TotalPages = totalPages,
+            TotalResultats = totalResultats,
+            Resultats = pageItems,
             TypesChambres = types
         };
 

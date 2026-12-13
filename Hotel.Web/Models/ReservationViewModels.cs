@@ -23,6 +23,11 @@ public class RechercheDisponibiliteViewModel
     [Display(Name = "Catégorie de chambre")]
     public int? TypeChambreId { get; set; }
 
+    public string Tri { get; set; } = "prix_asc";
+    public int Page { get; set; } = 1;
+    public int TotalPages { get; set; } = 1;
+    public int TotalResultats { get; set; }
+
     public IEnumerable<ChambreDisponibleDto> Resultats { get; set; } = new List<ChambreDisponibleDto>();
     public IEnumerable<TypeChambre> TypesChambres { get; set; } = new List<TypeChambre>();
 }

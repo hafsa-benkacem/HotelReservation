@@ -25,7 +25,7 @@
         <form asp-action="Rechercher" method="get" class="row g-3 align-items-end"
               style="background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px); border-radius: 16px; padding: 1.5rem; color: #1C2422; box-shadow: 0 10px 30px rgba(10, 29, 23, 0.25);">
 
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <label for="DateArrivee" class="form-label">
                     <i data-lucide="calendar" class="lucide-icon text-accent"></i> Arrivée
                 </label>
@@ -34,7 +34,7 @@
                        min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
             </div>
 
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <label for="DateDepart" class="form-label">
                     <i data-lucide="calendar-check" class="lucide-icon text-accent"></i> Départ
                 </label>
@@ -69,6 +69,18 @@
             </div>
 
             <div class="col-md-2">
+                <label for="Tri" class="form-label">
+                    <i data-lucide="arrow-up-down" class="lucide-icon text-accent"></i> Tri
+                </label>
+                <select id="Tri" name="tri" class="form-select">
+                    <option value="prix_asc" selected="@(Model.Tri == "prix_asc")">Prix croissant</option>
+                    <option value="prix_desc" selected="@(Model.Tri == "prix_desc")">Prix décroissant</option>
+                    <option value="capacite_desc" selected="@(Model.Tri == "capacite_desc")">Capacité</option>
+                    <option value="numero_asc" selected="@(Model.Tri == "numero_asc")">Numéro</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
                 <button type="submit" class="btn btn-gold w-100 py-2 shadow-sm" style="min-height: 46px;">
                     <i data-lucide="sliders-horizontal" class="lucide-icon"></i> Filtrer
                 </button>
@@ -86,7 +98,7 @@
             </p>
         </div>
         <span class="badge badge-gold px-3 py-2 fs-6 shadow-sm">
-            <i data-lucide="check-circle-2" class="lucide-icon me-1"></i> @(Model.Resultats?.Count() ?? 0) option(s) trouvée(s)
+            <i data-lucide="check-circle-2" class="lucide-icon me-1"></i> @Model.TotalResultats option(s) trouvée(s)
         </span>
     </div>
 
@@ -169,6 +181,47 @@
                 delay += 100;
             }
         </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav aria-label="Pagination des chambres" class="mt-5 d-flex justify-content-center">
+                <ul class="pagination shadow-sm">
+                    <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-action="Rechercher"
+                           asp-route-arrivee="@Model.DateArrivee.ToString("yyyy-MM-dd")"
+                           asp-route-depart="@Model.DateDepart.ToString("yyyy-MM-dd")"
+                           asp-route-nbPersonnes="@Model.NbPersonnes"
+                           asp-route-typeChambreId="@Model.TypeChambreId"
+                           asp-route-tri="@Model.Tri"
+                           asp-route-page="@(Model.Page - 1)">Précédent</a>
+                    </li>
+                    @for (int p = 1; p <= Model.TotalPages; p++)
+                    {
+                        <li class="page-item @(p == Model.Page ? "active" : "")">
+                            <a class="page-link"
+                               asp-action="Rechercher"
+                               asp-route-arrivee="@Model.DateArrivee.ToString("yyyy-MM-dd")"
+                               asp-route-depart="@Model.DateDepart.ToString("yyyy-MM-dd")"
+                               asp-route-nbPersonnes="@Model.NbPersonnes"
+                               asp-route-typeChambreId="@Model.TypeChambreId"
+                               asp-route-tri="@Model.Tri"
+                               asp-route-page="@p">@p</a>
+                        </li>
+                    }
+                    <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-action="Rechercher"
+                           asp-route-arrivee="@Model.DateArrivee.ToString("yyyy-MM-dd")"
+                           asp-route-depart="@Model.DateDepart.ToString("yyyy-MM-dd")"
+                           asp-route-nbPersonnes="@Model.NbPersonnes"
+                           asp-route-typeChambreId="@Model.TypeChambreId"
+                           asp-route-tri="@Model.Tri"
+                           asp-route-page="@(Model.Page + 1)">Suivant</a>
+                    </li>
+                </ul>
+            </nav>
+        }
     }
     else
     {
